@@ -3,3 +3,6 @@ kind: Kustomization
 resources:
 - deployment.yaml
 - secret.yaml
+- obsidian-sync.yaml
+- obsidian-sync-auth.yaml
+- obsidian-sync-e2epw.yaml

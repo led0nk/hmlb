@@ -11,5 +11,4 @@ resources:
   - apps/garmin
   - apps/energy
   - apps/bb
-  - apps/obsidian
   - core

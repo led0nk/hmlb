@@ -63,7 +63,7 @@ spec:
         - name: VAULT_NAME
           value: brain
         - name: SYNC_MODE
-          value: bidirectional
+          value: pull-only
         - name: VAULT_PATH
           value: /vault
         - name: OBSIDIAN_AUTH_TOKEN
@@ -100,41 +100,6 @@ spec:
             - SETUID
             - SETGID
             - DAC_OVERRIDE
-      - name: vault-mcp
-        image: python:3.13-alpine
-        command: ["sh", "-c"]
-        args:
-        - pip install --no-cache-dir --quiet fastmcp uvicorn && exec uvicorn --host 0.0.0.0 --port 8000 server:app
-        workingDir: /app
-        env:
-        - name: VAULT_ROOT
-          value: /vault
-        - name: VAULT_MCP_TOKEN
-          valueFrom:
-            secretKeyRef:
-              name: vault-mcp-auth
-              key: VAULT_MCP_TOKEN
-        ports:
-        - name: http
-          containerPort: 8000
-        startupProbe:
-          httpGet:
-            path: /health
-            port: 8000
-          failureThreshold: 60
-          periodSeconds: 10
-        resources:
-          requests:
-            cpu: 50m
-            memory: 64Mi
-          limits:
-            cpu: 500m
-            memory: 512Mi
-        volumeMounts:
-        - name: vault
-          mountPath: /vault
-        - name: mcp
-          mountPath: /app
       volumes:
       - name: config
         persistentVolumeClaim:
@@ -145,10 +110,3 @@ spec:
       - name: secrets
         secret:
           secretName: obsidian-sync-auth
-      - name: mcp
-        configMap:
-          defaultMode: 0444
-          items:
-          - key: server.py
-            path: server.py
-          name: vault-mcp-server
