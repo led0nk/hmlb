@@ -1,0 +1,107 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: bb
+  labels:
+    gateway.infra.services/allow-routes: "true"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: bb-data
+  namespace: bb
+spec:
+  accessModes:
+  - ReadWriteOnce
+  storageClassName: openebs-fast
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bb
+  namespace: bb
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: bb
+  template:
+    metadata:
+      labels:
+        app: bb
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: bb
+        image: node:22-bookworm-slim
+        command: ["/bin/bash", "-c"]
+        args:
+        - |
+          set -e
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends build-essential python3 git ca-certificates
+          npm install -g --allow-scripts=better-sqlite3,node-pty,@parcel/watcher bb-app@0.51.0
+          exec bb-app --data-dir /data/bb --no-in-app-updates --server-bind-host 0.0.0.0
+        env:
+        - name: BB_TELEMETRY
+          value: "false"
+        ports:
+        - name: http
+          containerPort: 38886
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 38886
+          periodSeconds: 10
+          failureThreshold: 120
+        resources:
+          requests:
+            cpu: 250m
+            memory: 768Mi
+          limits:
+            cpu: "2"
+            memory: 3Gi
+        volumeMounts:
+        - name: data
+          mountPath: /data
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: bb-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bb
+  namespace: bb
+spec:
+  selector:
+    app: bb
+  ports:
+  - name: http
+    port: 80
+    targetPort: 38886
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: bb
+  namespace: bb
+spec:
+  parentRefs:
+  - name: services
+    namespace: infra
+    sectionName: kndlive-de
+  hostnames: ["bb.kndlive.de"]
+  rules:
+  - backendRefs:
+    - group: ""
+      kind: Service
+      name: bb
+      port: 80

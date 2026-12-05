@@ -1,0 +1,8 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- obsidian-sync.yaml
+- obsidian-sync-auth.yaml
+- obsidian-sync-e2epw.yaml
+- vault-mcp.yaml
+- vault-mcp-auth.yaml

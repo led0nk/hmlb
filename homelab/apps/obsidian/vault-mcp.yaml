@@ -1,0 +1,162 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vault-mcp-server
+  namespace: ollama
+data:
+  server.py: |
+    import os
+
+    from fastmcp import FastMCP
+    from starlette.responses import PlainTextResponse
+
+    TOKEN = os.environ["VAULT_MCP_TOKEN"]
+    ROOT = os.environ.get("VAULT_ROOT", "/vault")
+
+    mcp = FastMCP("vault")
+
+
+    def _safe(path: str) -> str:
+        real = os.path.realpath(os.path.join(ROOT, path.lstrip("/")))
+        if real != ROOT and not real.startswith(ROOT + os.sep):
+            raise ValueError("path escapes the vault")
+        return real
+
+
+    def _read(path: str) -> str:
+        with open(_safe(path), encoding="utf-8", errors="replace") as fh:
+            return fh.read()
+
+
+    @mcp.tool
+    def read_map() -> str:
+        """Read MAP.md, the index of the vault - start here to find the right notes."""
+        return _read("MAP.md")
+
+
+    @mcp.tool
+    def read_note(path: str, max_chars: int = 20000) -> str:
+        """Read one note by vault-relative path (e.g. '00 - raw/2026-11-27 todos.md')."""
+        return _read(path)[:max_chars]
+
+
+    @mcp.tool
+    def list_notes(path: str = "") -> list[str]:
+        """List notes and folders under a vault folder ('' = vault root)."""
+        return sorted(os.listdir(_safe(path)))
+
+
+    @mcp.tool
+    def create_note(path: str, content: str) -> str:
+        """Create a new note (vault-relative path, .md enforced); fails if it already exists."""
+        if not path.endswith(".md"):
+            raise ValueError("only .md notes are written")
+        target = _safe(path)
+        if os.path.exists(target):
+            raise ValueError("note already exists - use update_note or append_note")
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        with open(target, "w", encoding="utf-8") as fh:
+            fh.write(content)
+        return f"created {os.path.relpath(target, ROOT)}"
+
+
+    @mcp.tool
+    def append_note(path: str, content: str) -> str:
+        """Append content to an existing note; fails if the note does not exist."""
+        target = _safe(path)
+        if not os.path.exists(target):
+            raise ValueError("note does not exist - use create_note")
+        with open(target, "a", encoding="utf-8") as fh:
+            fh.write(content)
+        return f"appended to {os.path.relpath(target, ROOT)}"
+
+
+    @mcp.tool
+    def update_note(path: str, content: str) -> str:
+        """Replace the full content of an existing note; read it first, never rewrite blind."""
+        if not path.endswith(".md"):
+            raise ValueError("only .md notes are written")
+        target = _safe(path)
+        if not os.path.exists(target):
+            raise ValueError("note does not exist - use create_note")
+        with open(target, "w", encoding="utf-8") as fh:
+            fh.write(content)
+        return f"updated {os.path.relpath(target, ROOT)}"
+
+
+    @mcp.tool
+    def search_notes(query: str, path: str = "", limit: int = 25) -> str:
+        """Case-insensitive substring search across .md notes; path limits the search folder."""
+        base = _safe(path)
+        needle = query.lower()
+        hits: list[str] = []
+        for dirroot, dirs, files in os.walk(base):
+            dirs[:] = [d for d in dirs if d not in (".git", ".obsidian", ".trash")]
+            for name in files:
+                if not name.endswith(".md"):
+                    continue
+                fpath = os.path.join(dirroot, name)
+                if os.path.getsize(fpath) > 1_000_000:
+                    continue
+                try:
+                    with open(fpath, encoding="utf-8", errors="replace") as fh:
+                        for lineno, line in enumerate(fh, 1):
+                            if needle in line.lower():
+                                rel = os.path.relpath(fpath, ROOT)
+                                hits.append(f"{rel}:{lineno}: {line.strip()[:160]}")
+                                if len(hits) >= limit:
+                                    return "\n".join(hits)
+                except OSError:
+                    continue
+        return "\n".join(hits) if hits else "no matches"
+
+
+    _app = mcp.http_app(path="/mcp")
+
+
+    async def app(scope, receive, send):
+        if scope["type"] == "http":
+            if scope["path"] == "/health":
+                await PlainTextResponse("ok")(scope, receive, send)
+                return
+            if scope["path"].startswith("/mcp"):
+                auth = next(
+                    (v.decode("latin-1") for k, v in scope.get("headers", []) if k == b"authorization"),
+                    "",
+                )
+                if auth != f"Bearer {TOKEN}":
+                    await PlainTextResponse("unauthorized", status_code=401)(scope, receive, send)
+                    return
+        await _app(scope, receive, send)
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vault-mcp
+  namespace: ollama
+spec:
+  selector:
+    app.kubernetes.io/name: obsidian-sync
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: vault-mcp
+  namespace: ollama
+spec:
+  parentRefs:
+  - name: services
+    namespace: infra
+    sectionName: kndlive-de
+  hostnames: ["vault-mcp.kndlive.de"]
+  rules:
+  - backendRefs:
+    - group: ""
+      kind: Service
+      name: vault-mcp
+      port: 8000
