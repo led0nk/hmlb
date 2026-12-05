@@ -1,0 +1,30 @@
+---
+apiVersion: opentelemetry.io/v1beta1
+kind: OpenTelemetryCollector
+metadata:
+  name: shelly
+  namespace: energy
+spec:
+  mode: deployment
+  image: ghcr.io/led0nk/shelly-receiver/otelcol-shelly:0.1.0@sha256:dc6b40654741cff45097ed21418c825e402e488cfc83eca3be56ce87dca36715
+  replicas: 1
+  managementState: managed
+  networkPolicy:
+    enabled: false
+  config:
+    receivers:
+      shelly:
+        collection_interval: 30s
+        devices:
+          - endpoint: http://192.168.178.160:80
+            alias: wall_rack_mount
+    exporters:
+      otlp:
+        endpoint: backend.observability:4317
+        tls:
+          insecure: true
+    service:
+      pipelines:
+        metrics:
+          receivers: [shelly]
+          exporters: [otlp]
