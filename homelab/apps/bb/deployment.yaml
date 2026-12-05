@@ -44,9 +44,10 @@ spec:
         args:
         - |
           set -e
-          apt-get update -qq
-          apt-get install -y -qq --no-install-recommends build-essential python3 git ca-certificates
-          npm install -g --allow-scripts=better-sqlite3,node-pty,@parcel/watcher bb-app@0.51.0
+          if [ ! -x /data/npm/bin/bb-app ]; then
+            npm install -g --prefix /data/npm --allow-scripts=better-sqlite3,node-pty,@parcel/watcher bb-app@0.51.0
+          fi
+          export PATH=/data/npm/bin:$PATH
           exec bb-app --data-dir /data/bb --no-in-app-updates --server-bind-host 0.0.0.0
         env:
         - name: BB_TELEMETRY
