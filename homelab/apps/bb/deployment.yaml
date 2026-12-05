@@ -49,6 +49,7 @@ spec:
           fi
           export PATH=/data/npm/bin:$PATH
           export BB_DATA_DIR=/data/bb
+          bb-app config set BB_APP_URL https://bb.kndlive.de >/dev/null 2>&1 || true
           (
             for _ in $(seq 1 60); do
               bb server access list >/dev/null 2>&1 && break
