@@ -48,7 +48,14 @@ spec:
             npm install -g --prefix /data/npm --allow-scripts=better-sqlite3,node-pty,@parcel/watcher bb-app@0.51.0
           fi
           export PATH=/data/npm/bin:$PATH
-          bb server access add direct https://bb.kndlive.de 2>/dev/null || true
+          export BB_DATA_DIR=/data/bb
+          (
+            for _ in $(seq 1 60); do
+              bb server access list >/dev/null 2>&1 && break
+              sleep 5
+            done
+            bb server access add direct https://bb.kndlive.de 2>&1 || true
+          ) &
           exec bb-app --data-dir /data/bb --no-in-app-updates --server-bind-host 0.0.0.0
         env:
         - name: BB_TELEMETRY
