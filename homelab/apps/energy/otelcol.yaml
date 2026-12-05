@@ -11,7 +11,7 @@ metadata:
   namespace: energy
 spec:
   mode: deployment
-  image: ghcr.io/led0nk/shelly-receiver/otelcol-shelly:0.1.1@sha256:a728e9472b1eb6e46824f59de113d83b957452625b00b9f4aa268f08593ab416
+  image: ghcr.io/led0nk/shelly-receiver/otelcol-shelly:0.1.2@sha256:351788646b0958210949b7947b7f4c04b481fa66f3a8fc2404802c856baed5f0
   replicas: 1
   managementState: managed
   networkPolicy:
