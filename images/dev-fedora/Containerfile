@@ -109,6 +109,11 @@ RUN dnf install -y \
 
 COPY etc/rpm-ostreed.conf /etc/rpm-ostreed.conf
 
+# Container policy: signature requirement for ghcr.io/led0nk/* on the enforcing
+# (ostree-image-signed) transport; public key travels with the image.
+COPY etc/containers/policy.json /etc/containers/policy.json
+COPY etc/containers/keys/cosign.pub /etc/containers/keys/cosign.pub
+
 
 # podman-docker already ships the docker.sock symlink (tmpfiles.d, %t-relative)
 # and DOCKER_HOST via profile.d, so no manual symlink is needed here.
