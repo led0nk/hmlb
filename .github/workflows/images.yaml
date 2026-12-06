@@ -27,8 +27,8 @@ jobs:
         if: github.event_name != 'schedule'
         with:
           filters: |
-            "ghcr.io/led0nk/images":
-              - 'images/desktop/**'
+            "ghcr.io/led0nk/dev-fedora":
+              - 'images/dev-fedora/**'
             "ghcr.io/led0nk/bb-machine":
               - 'images/bb-machine/**'
       - name: Build matrix of changed images
@@ -37,7 +37,7 @@ jobs:
           CHANGED: ${{ steps.paths.outputs.changes }}
         run: |
           if [ "${{ github.event_name }}" = "schedule" ]; then
-            changed='["ghcr.io/led0nk/images","ghcr.io/led0nk/bb-machine"]'
+            changed='["ghcr.io/led0nk/dev-fedora","ghcr.io/led0nk/bb-machine"]'
           else
             changed="$CHANGED"
           fi
@@ -46,7 +46,7 @@ jobs:
             echo 'matrix={"include":[]}' >> "$GITHUB_OUTPUT"
           else
             echo "none=false" >> "$GITHUB_OUTPUT"
-            echo "matrix=$(jq -c -n --argjson changed "$changed" '($changed | map(. as $ref | {"ghcr.io/led0nk/images": "desktop", "ghcr.io/led0nk/bb-machine": "bb-machine"}[$ref] as $dir | {image: $ref, dir: $dir})) | {include: .}')" >> "$GITHUB_OUTPUT"
+            echo "matrix=$(jq -c -n --argjson changed "$changed" '($changed | map(. as $ref | {"ghcr.io/led0nk/dev-fedora": "dev-fedora", "ghcr.io/led0nk/bb-machine": "bb-machine"}[$ref] as $dir | {image: $ref, dir: $dir})) | {include: .}')" >> "$GITHUB_OUTPUT"
           fi
 
   build:
