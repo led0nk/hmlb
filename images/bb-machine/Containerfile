@@ -1,0 +1,28 @@
+# bb agent machine: node 22 + bb-app, codex CLI, Go toolchain, uv, small tooling.
+FROM node:22-bookworm-slim
+
+ARG BB_APP_VERSION=0.51.0
+ARG GO_VERSION=1.27.4
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        ca-certificates \
+        git \
+        curl \
+        jq \
+        gh \
+        build-essential \
+        python3 \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /uvx /usr/local/bin/
+COPY --from=docker.io/mikefarah/yq:4.54.3 /usr/bin/yq /usr/local/bin/yq
+
+RUN curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz" | tar -C /usr/local -xz
+ENV PATH=/usr/local/go/bin:$PATH
+
+RUN npm install -g \
+        --allow-scripts=better-sqlite3,node-pty,@parcel/watcher \
+        bb-app@${BB_APP_VERSION} \
+        "@openai/codex"
+
+COPY AGENTS.md /opt/bb-machine/AGENTS.md
