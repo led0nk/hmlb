@@ -14,6 +14,10 @@ Adapted from the laptop brain rules for agents on bb machines in the cluster.
 - Threads start from a fresh origin clone.
 - Deliver changes as feature-branch pushes and pull requests. `main` is
   branch-protected on all five repos; you cannot push to it.
+- Commit yourself, with a well-written subject line and a body that explains the
+  why. Push the branch and open the PR.
+- Never add Co-Authored-By trailers, "Generated with" footers or any other
+  AI-attribution line to commits, PR bodies or comments.
 - Never run git inside the vault checkout: vault changes travel by Obsidian sync,
   not by git.
 
