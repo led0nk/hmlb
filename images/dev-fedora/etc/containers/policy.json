@@ -1,14 +1,15 @@
 {
   "default": [{ "type": "insecureAcceptAnything" }],
   "transports": {
-    "docker": [
-      {
-        "type": "sigstoreSigned",
-        "keyPath": "/etc/containers/keys/cosign.pub",
-        "dockerReference": "ghcr.io/led0nk/*",
-        "signedIdentity": { "type": "matchRepository" }
-      },
-      { "type": "insecureAcceptAnything" }
-    ]
+    "docker": {
+      "ghcr.io/led0nk/*": [
+        {
+          "type": "sigstoreSigned",
+          "keyPath": "/etc/containers/keys/cosign.pub",
+          "signedIdentity": { "type": "matchRepository" }
+        }
+      ],
+      "": [{ "type": "insecureAcceptAnything" }]
+    }
   }
 }
