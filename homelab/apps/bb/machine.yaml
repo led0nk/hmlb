@@ -48,12 +48,12 @@ spec:
             exec bb-app host-daemon \
               --server-url http://10.97.63.87 \
               --host-daemon-port 38887 \
-              --host-id host_8pyqf5f2gf2
+              --host-id host_4jhq7ee29af2
           fi
           exec bb-app host-daemon join \
             --server-url http://10.97.63.87 \
             --host-daemon-port 38887 \
-            --host-id host_8pyqf5f2gf2
+            --host-id host_4jhq7ee29af2
         env:
         - name: BB_TELEMETRY
           value: "false"
