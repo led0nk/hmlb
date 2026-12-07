@@ -1,0 +1,89 @@
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: bb-machine-data
+  namespace: bb
+spec:
+  accessModes:
+  - ReadWriteOnce
+  storageClassName: openebs-fast
+  resources:
+    requests:
+      storage: 25Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bb-machine
+  namespace: bb
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: bb-machine
+  template:
+    metadata:
+      labels:
+        app: bb-machine
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: daemon
+        image: ghcr.io/led0nk/bb-machine:latest
+        command: ["/bin/bash", "-c"]
+        args:
+        - |
+          set -e
+          # AGENTS.md ruleset: symlink where bb thread workdirs and their
+          # parent dirs can discover it (tools walk up from cwd).
+          mkdir -p /data/bb /data/worktrees
+          ln -sf /opt/bb-machine/AGENTS.md /data/AGENTS.md
+          ln -sf /opt/bb-machine/AGENTS.md /data/worktrees/AGENTS.md
+          exec bb-app host-daemon \
+            --server-url http://bb.bb.svc.cluster.local \
+            --enroll-key "$(cat /secrets/enroll-key)" \
+            --host-id cluster-machine
+        env:
+        - name: BB_TELEMETRY
+          value: "false"
+        - name: BB_DATA_DIR
+          value: /data/bb
+        resources:
+          requests:
+            cpu: 250m
+            memory: 512Mi
+          limits:
+            cpu: "4"
+            memory: 8Gi
+        volumeMounts:
+        - name: data
+          mountPath: /data
+        - name: enroll-key
+          mountPath: /secrets
+          readOnly: true
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: bb-machine-data
+      - name: enroll-key
+        secret:
+          secretName: bb-machine-enroll
+---
+apiVersion: v1
+kind: Secret
+metadata:
+    name: bb-machine-enroll
+    namespace: bb
+type: Opaque
+stringData:
+    enroll-key: ENC[AES256_GCM,data:placeholder...,iv:placeholder,tag:placeholder,type:str]
+sops:
+    encrypted_regex: ^(data|stringData)$
+    age:
+    - recipient: age1jmtzxhr8gr37jt4uw9h49v6m5wtyxv56lev5rvju0knuvfk57e5sfwdm77
+      enc: |
+        PLACEHOLDER - real age block written by sops when the enroll key lands
+    mac: ENC[AES256_GCM,data:placeholder,iv:placeholder,tag:placeholder,type:str]
