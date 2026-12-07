@@ -44,7 +44,8 @@ spec:
           ln -sf /opt/bb-machine/AGENTS.md /data/worktrees/AGENTS.md
           exec bb-app host-daemon join \
             --server-url http://bb.bb.svc.cluster.local \
-            --host-daemon-port 38887
+            --host-daemon-port 38887 \
+            --host-id host_dcdjqq5fg8
         env:
         - name: BB_TELEMETRY
           value: "false"
