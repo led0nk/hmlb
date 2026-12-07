@@ -71,19 +71,3 @@ spec:
       - name: enroll-key
         secret:
           secretName: bb-machine-enroll
----
-apiVersion: v1
-kind: Secret
-metadata:
-    name: bb-machine-enroll
-    namespace: bb
-type: Opaque
-stringData:
-    enroll-key: ENC[AES256_GCM,data:placeholder...,iv:placeholder,tag:placeholder,type:str]
-sops:
-    encrypted_regex: ^(data|stringData)$
-    age:
-    - recipient: age1jmtzxhr8gr37jt4uw9h49v6m5wtyxv56lev5rvju0knuvfk57e5sfwdm77
-      enc: |
-        PLACEHOLDER - real age block written by sops when the enroll key lands
-    mac: ENC[AES256_GCM,data:placeholder,iv:placeholder,tag:placeholder,type:str]
