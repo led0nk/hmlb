@@ -62,32 +62,6 @@ spec:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: filebrowser-db
-  namespace: jellyfin
-spec:
-  storageClassName: openebs-fast
-  accessModes:
-    - ReadWriteOnce
-  resources:
-    requests:
-      storage: 500Mi
----
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: filebrowser-config
-  namespace: jellyfin
-spec:
-  storageClassName: openebs-fast
-  accessModes:
-    - ReadWriteOnce
-  resources:
-    requests:
-      storage: 100Mi
----
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
   name: inter-downloads-and-history
   namespace: jellyfin
 spec:
