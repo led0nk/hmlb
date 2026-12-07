@@ -46,12 +46,12 @@ spec:
           # plain daemon afterwards (join needs a live enrollment credential).
           if [ -f /data/bb/auth.json ]; then
             exec bb-app host-daemon \
-              --server-url http://bb.bb.svc.cluster.local \
+              --server-url http://10.97.63.87 \
               --host-daemon-port 38887 \
               --host-id host_8pyqf5f2gf2
           fi
           exec bb-app host-daemon join \
-            --server-url http://bb.bb.svc.cluster.local \
+            --server-url http://10.97.63.87 \
             --host-daemon-port 38887 \
             --host-id host_8pyqf5f2gf2
         env:
