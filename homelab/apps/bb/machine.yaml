@@ -42,7 +42,7 @@ spec:
           mkdir -p /data/bb /data/worktrees
           ln -sf /opt/bb-machine/AGENTS.md /data/AGENTS.md
           ln -sf /opt/bb-machine/AGENTS.md /data/worktrees/AGENTS.md
-          exec bb-app host-daemon \
+          exec bb-app host-daemon join \
             --server-url http://bb.bb.svc.cluster.local \
             --host-daemon-port 38887
         env:
@@ -50,13 +50,13 @@ spec:
           value: "false"
         - name: BB_DATA_DIR
           value: /data/bb
-        - name: BB_ENROLLMENT
+        - name: BB_HOST_ENROLL_KEY
           valueFrom:
             secretKeyRef:
               name: bb-machine-enroll
-              key: enrollment
-          # Short-lived bootstrap bundle: consumed on first boot, identity then
-          # persists in /data; pod restarts re-enroll only if state was lost.
+              key: credential
+          # Short-lived bootstrap credential: consumed by `host-daemon join` on
+          # first boot, identity then persists in /data; restarts skip it.
         resources:
           requests:
             cpu: 250m
