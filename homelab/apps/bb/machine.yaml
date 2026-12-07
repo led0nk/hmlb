@@ -42,6 +42,14 @@ spec:
           mkdir -p /data/bb /data/worktrees
           ln -sf /opt/bb-machine/AGENTS.md /data/AGENTS.md
           ln -sf /opt/bb-machine/AGENTS.md /data/worktrees/AGENTS.md
+          # Enrolled state lives in /data/bb/auth.json: join only on first boot,
+          # plain daemon afterwards (join needs a live enrollment credential).
+          if [ -f /data/bb/auth.json ]; then
+            exec bb-app host-daemon \
+              --server-url http://bb.bb.svc.cluster.local \
+              --host-daemon-port 38887 \
+              --host-id host_dcdjqq5fg8
+          fi
           exec bb-app host-daemon join \
             --server-url http://bb.bb.svc.cluster.local \
             --host-daemon-port 38887 \
