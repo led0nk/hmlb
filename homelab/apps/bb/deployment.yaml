@@ -56,6 +56,7 @@ spec:
               sleep 5
             done
             bb server access add direct https://bb.kndlive.de 2>&1 || true
+            bb server access add direct http://bb.bb.svc.cluster.local 2>&1 || true
           ) &
           exec bb-app --data-dir /data/bb --no-in-app-updates --server-bind-host 0.0.0.0
         env:
