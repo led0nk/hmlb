@@ -8,6 +8,18 @@
   },
   "flux": {
     "fileMatch": ["homelab/.+\\.yaml$"]
-  }
+  },
+  "packageRules": [
+    {
+      "matchFileNames": ["homelab/apps/**"],
+      "matchUpdateTypes": ["minor"],
+      "excludePackageNames": [
+        "jellyfin/jellyfin",
+        "postgres",
+        "paperless-ngx/paperless-ngx"
+      ],
+      "automerge": true
+    }
+  ]
 }
 
