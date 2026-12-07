@@ -11,6 +11,12 @@
   },
   "packageRules": [
     {
+      "description": "dev-fedora base image: automerge digest/patch bumps, major (next Fedora) as review PR",
+      "matchPackageNames": ["quay.io/fedora/fedora-silverblue"],
+      "matchUpdateTypes": ["digest", "patch", "minor"],
+      "automerge": true
+    },
+    {
       "matchFileNames": ["homelab/apps/**"],
       "matchUpdateTypes": ["minor"],
       "excludePackageNames": [

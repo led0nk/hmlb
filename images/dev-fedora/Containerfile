@@ -1,7 +1,6 @@
-ARG BASE_IMAGE="quay.io/fedora/fedora-silverblue"
-ARG FEDORA_VERSION=45
-
-FROM $BASE_IMAGE:$FEDORA_VERSION
+# Digest-pinned so Renovate's docker manager bumps tag+digest; major bumps
+# (45->46) review-only, digest/patch bumps automerge (renovate.json).
+FROM quay.io/fedora/fedora-silverblue:45@sha256:6fed6c8b390fa1ea524994466d1f95d49b7cf2a42537013ad263a6d323c537e0
 
 #RUN rpm-ostree override remove \
 #        firefox \

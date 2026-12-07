@@ -13,4 +13,5 @@ Builds run on pushes to `images/**`, PRs (no push), and a daily noon cron. Cosig
 signing needs `COSIGN_PRIVATE_KEY` + `COSIGN_PASSWORD` as repo secrets on this repo.
 
 Version pins live as `ARG` defaults in each Containerfile (`GO_VERSION`,
-`BB_APP_VERSION`).
+`BB_APP_VERSION`); the dev-fedora base image is digest-pinned in its FROM and
+auto-bumped by Renovate (digest/patch automerge, major review-only).
