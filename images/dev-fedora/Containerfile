@@ -29,7 +29,8 @@ RUN dnf install -y \
         nodejs22-npm \
         nmap \
         zoxide \
-        neovim 
+        neovim \
+        gcc 
         # pprof
 
 RUN dnf install -y \
@@ -73,8 +74,8 @@ RUN dnf install -y \
         mpv \
         yq
 
-# Enabled image-wide so a fresh user gets dock/undock handling without setup.
-RUN systemctl --global enable kanshi.service
+# kanshi launches from the sway config (`exec kanshi`) so the service stays
+# un-enabled: two instances would race on the same config.
 
 RUN dnf install -y \
         tailscale \
@@ -119,10 +120,43 @@ RUN R=/etc/skel/.config/zsh-zplug/repos && \
     git clone -q --depth 1 https://github.com/zsh-users/zsh-completions $R/zsh-users/zsh-completions && \
     git clone -q --depth 1 https://github.com/ohmyzsh/ohmyzsh $R/robbyrussell/oh-my-zsh
 
-# --- nvim: config ships in skel, plugins and tools install on first start -----
-# lazy and mason write into the per-user $HOME tree; that survives all
-# updates, so only the config (with lazy-lock.json pinning plugin versions)
-# travels with the image. First launch needs network once.
+# --- age-plugin-yubikey: sops decryption bound to the physical keys ------------
+# Not packaged in Fedora and upstream ships no rpm/copr; built from upstream
+# crates.io source with a throwaway rustup toolchain that is deleted in the
+# same layer. pcsc-lite-devel is build-only and removed afterwards; runtime
+# needs the pcscd daemon. /usr/bin, not /usr/local: /usr/local is a symlink
+# to /var on ostree and not part of the image.
+RUN dnf install -y pcsc-lite-devel rustup gcc && \
+    export CARGO_HOME=/tmp/cargo-home RUSTUP_HOME=/tmp/rustup-home && \
+    /usr/bin/rustup-init -y --profile minimal --no-modify-path \
+        --default-toolchain stable --default-host x86_64-unknown-linux-gnu && \
+    export PATH="$CARGO_HOME/bin:$PATH" && \
+    cargo install --locked --version 0.5.1 --root /tmp/apy-install age-plugin-yubikey && \
+    install -m 0755 /tmp/apy-install/bin/age-plugin-yubikey /usr/bin/age-plugin-yubikey && \
+    rm -rf "$CARGO_HOME" "$RUSTUP_HOME" /tmp/apy-install && \
+    dnf remove -y pcsc-lite-devel gcc rustup
+
+# --- nvim: raw config only -----------------------------------------------------
+# Only the configuration travels in the image. Plugins and mason tools
+# install into $HOME on the first nvim start (lazy and mason self-install
+# missing entries at startup), the compiled parsers need gcc which ships
+# in the package list for exactly that first-start compile.
+
+# --- tmux: bake tpm and the plugins into skel ----------------------------------
+RUN R=/etc/skel/.tmux/plugins && \
+    git clone -q --depth 1 https://github.com/tmux-plugins/tpm $R/tpm && \
+    git clone -q --depth 1 https://github.com/tmux-plugins/tmux-resurrect $R/tmux-resurrect && \
+    git clone -q --depth 1 https://github.com/tmux-plugins/tmux-continuum $R/tmux-continuum && \
+    git clone -q --depth 1 https://github.com/tmux-plugins/tmux-yank $R/tmux-yank && \
+    git clone -q --depth 1 https://github.com/laktak/extrakto $R/extrakto && \
+    git clone -q --depth 1 https://github.com/rickstaa/tmux-notify $R/tmux-notify
+
+# --- skel-sync: opt-in command to move an account to the image-owned state -----
+# Manual, like frzifus' skel-link: `skel-sync [--dry-run] [--force]` links
+# the shipped configs into $HOME and refreshes the baked trees (nvim, zplug
+# repos, tmux plugins) — missing gets linked, identical becomes a link,
+# locally modified entries stay the user's unless --force.
+COPY usr/bin/skel-sync /usr/bin/skel-sync
 
 # Bitwarden comes from Flathub (com.bitwarden.desktop), not from the Cloudsmith
 # RPM repo: that repo last published 1.25.0 in March 2021, and a client that old
@@ -139,5 +173,8 @@ COPY etc/containers/keys/cosign.pub /etc/containers/keys/cosign.pub
 # podman-docker already ships the docker.sock symlink (tmpfiles.d, %t-relative)
 # and DOCKER_HOST via profile.d, so no manual symlink is needed here.
 RUN systemctl --global enable podman.socket
+
+# pcscd serves the yubikey age plugin at runtime (FIDO2/CTAP uses libfido2/pcscd)
+RUN systemctl enable pcscd.socket
 
 RUN bootc container lint

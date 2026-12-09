@@ -1,0 +1,372 @@
+set $mod Mod4
+set $left h
+set $down j
+set $up k
+set $right l
+set $term ghostty --working-directory=$HOME/git
+set $menu rofi -show drun 
+#set $menu ulauncher
+set $switcher rofi -show window -theme ~/.config/rofi/themes/squared-nord.rasi -show-icons -window-command "swaymsg [con_id={window}] focus"
+
+##set $menu wofi --show drun --allow-images
+set $fileManager xdg-open .
+set $lock ~/.config/sway/scripts/lock.sh
+
+### Output configuration
+#
+# Fallback colour so a missing wallpaper file is not a config error.
+output * bg $HOME/Pictures/Wallpaper/background.png fill #1a1a1a
+
+#output "eDP-1" {
+#    mode  1920x1080@60.008Hz
+#    pos 0 0
+#    transform normal
+#    scale 1.0
+#    scale_filter nearest
+#    adaptive_sync off
+#    dpms on
+#    bg $HOME/Pictures/Wallpaper/background.png fill
+#    scale 1
+#}
+
+#output "DP-1" {
+#    mode  3440x1440@143.975Hz
+#    adaptive_sync on
+#}
+#output "DP-2" {
+#    mode  1920x1080@60.0Hz
+#    pos 0 0
+#    #pos 0 0
+#    transform 270
+#    scale 1.0
+#    scale_filter nearest
+#    adaptive_sync off
+#    dpms on
+#    bg $HOME/Pictures/Wallpaper/background.png fill
+#    scale 1
+#}
+
+
+
+
+### Lock screen
+    bindsym $mod+l focus right
+    bindsym $mod+Control+l exec $lock
+
+# SoundMixer - mechabar's volume script so keybinds and bar scroll share one
+# code path: the x-canonical-private-synchronous hint keeps ONE updating
+# notification instead of spawning a new one per keypress.
+    bindcode 122 exec ~/.config/waybar/scripts/volume output down
+    bindcode 123 exec ~/.config/waybar/scripts/volume output up
+    bindcode 121 exec ~/.config/waybar/scripts/volume output mute
+
+
+# You can get the names of your inputs by running: swaymsg -t get_inputs
+# Read `man 5 sway-input` for more information about this section.
+
+# Split by device type so touchpad-only options are not broadcast to every
+# device, and so the touchpad keeps acceleration while the mouse does not.
+input type:keyboard {
+    xkb_layout de
+    xkb_variant nodeadkeys
+    repeat_delay 180
+    #repeat_rate 25 (default); held keys repeat faster now
+    repeat_rate 55
+}
+
+input type:pointer {
+    accel_profile "flat" # disable mouse acceleration (enabled by default; to set it manually, use "adaptive" instead of "flat")
+    pointer_accel 0.5 # set mouse sensitivity (between -1 and 1)
+}
+
+input type:touchpad {
+    tap enabled
+    dwt enabled # ignore the touchpad while typing
+    #natural_scroll enabled
+    accel_profile "adaptive" # flat feels wrong on a touchpad
+}
+
+###
+### Screen brightness
+###
+
+bindsym XF86MonBrightnessUp exec brightnessctl set 5%+
+bindsym XF86MonBrightnessDown exec brightnessctl set 5%-
+
+###
+### media control
+###
+
+bindsym XF86AudioPrev exec playerctl previous
+bindsym XF86AudioPlay exec playerctl play-pause --ignore-player=firefox,chrome
+bindsym XF86AudioNext exec playerctl next
+
+### Key bindings
+#
+# Basics:
+#
+    # Start a terminal
+    bindsym $mod+Return exec $term
+    bindsym $mod+e exec $fileManager
+
+    # Kill focused window
+    bindsym $mod+Shift+q kill
+
+    # Start your launcher
+    bindsym $mod+d exec $menu
+
+    # Start your switcher
+    bindsym alt+tab exec $switcher
+
+    # Drag floating windows by holding down $mod and left mouse button.
+    # Resize them with right mouse button + $mod.
+    # Despite the name, also works for non-floating windows.
+    # Change normal to inverse to use left mouse button for resizing and right
+    # mouse button for dragging.
+    floating_modifier $mod normal
+
+    # Reload the configuration file
+    bindsym $mod+Shift+r reload
+
+    # Exit sway (logs you out of your Wayland session)
+    bindsym $mod+m exec wlogout
+
+    # Dismiss all notifications
+    bindsym $mod+Shift+o makoctl dismiss -a
+
+
+
+#
+# Moving around:
+#
+    # Move your focus around
+    bindsym $mod+$left focus left
+    bindsym $mod+$down focus down
+    bindsym $mod+$up focus up
+    # Or use $mod+[up|down|left|right]
+    bindsym $mod+Left focus left
+    bindsym $mod+Down focus down
+    bindsym $mod+Up focus up
+    bindsym $mod+Right focus right
+
+    # Move the focused window with the same, but add Shift
+    bindsym $mod+Shift+$left move left
+    bindsym $mod+Shift+$down move down
+    bindsym $mod+Shift+$up move up
+    bindsym $mod+Shift+$right move right
+    # Ditto, with arrow keys
+    bindsym $mod+Shift+Down move down
+    bindsym $mod+Shift+Up move up
+    # Arrows move the workspace to the neighbor monitor (vim moves stay on hjl)
+    bindsym $mod+Shift+Right move workspace to output right
+    bindsym $mod+Shift+Left move workspace to output left
+#
+# Workspaces:
+#
+    set $workspace1 "1" 
+    set $workspace2 "2" 
+    set $workspace3 "3"
+    set $workspace4 "4"
+    set $workspace5 "5"
+    set $workspace6 "6"
+    set $workspace7 "7"
+    set $workspace8 "8"
+    set $workspace9 "9" 
+    set $workspace10 "10" 
+
+    # switch to workspace
+    bindsym $mod+1 workspace $workspace1
+    bindsym $mod+2 workspace $workspace2
+    bindsym $mod+3 workspace $workspace3
+    bindsym $mod+4 workspace $workspace4
+    bindsym $mod+5 workspace $workspace5
+    bindsym $mod+6 workspace $workspace6
+    bindsym $mod+7 workspace $workspace7
+    bindsym $mod+8 workspace $workspace8
+    bindsym $mod+9 workspace $workspace9
+    bindsym $mod+0 workspace $workspace10
+
+    # move focused container to workspace
+    bindsym $mod+Shift+1 move container to workspace $workspace1
+    bindsym $mod+Shift+2 move container to workspace $workspace2
+    bindsym $mod+Shift+3 move container to workspace $workspace3
+    bindsym $mod+Shift+4 move container to workspace $workspace4
+    bindsym $mod+Shift+5 move container to workspace $workspace5
+    bindsym $mod+Shift+6 move container to workspace $workspace6
+    bindsym $mod+Shift+7 move container to workspace $workspace7
+    bindsym $mod+Shift+8 move container to workspace $workspace8
+    bindsym $mod+Shift+9 move container to workspace $workspace9
+    bindsym $mod+Shift+0 move container to workspace $workspace10
+
+##
+## Screenshots via grimshot (wraps grim, slurp, swaymsg)
+##
+
+    bindsym $mod+Print exec ~/.config/sway/scripts/capture.sh
+    bindsym $mod+Shift+Print exec grimshot --notify save output
+    bindsym $mod+Control+Print exec grimshot --notify save window
+    bindsym $mod+Mod1+Print exec grimshot copy area
+
+##
+## Clipboard history (stored by the wl-paste watcher further down)
+##
+
+    bindsym $mod+c exec clipman pick -t rofi --notify
+
+##
+## Screen recording, same binding starts and stops it
+##
+
+    bindsym $mod+Shift+p exec ~/.config/sway/scripts/record.sh
+
+##
+## Rofi: recursive file search ($switcher on alt+tab handles windows)
+##
+
+    bindsym $mod+Shift+f exec rofi -show recursivebrowser
+#
+# Layout stuff:
+#
+    # You can "split" the current object of your focus with
+    # $mod+b or $mod+v, for horizontal and vertical splits
+    # respectively.
+    bindsym $mod+b splith
+    bindsym $mod+v splitv
+
+    # Switch the current container between different layout styles
+    bindsym $mod+w layout stacking
+    bindsym $mod+t layout tabbed
+    bindsym $mod+minus layout toggle split
+
+    # Make the current focus fullscreen
+    bindsym $mod+f fullscreen
+
+    # Toggle the current focus between tiling and floating mode
+    bindsym $mod+Shift+space floating toggle
+
+    # Swap focus between the tiling area and the floating area
+    bindsym $mod+space focus mode_toggle
+
+    # Move focus to the parent container
+    bindsym $mod+a focus parent
+
+    # Disable Touchpad / Enable Touchpad
+    bindsym $mod+Shift+t exec swaymsg input type:touchpad events toggle
+#
+# Scratchpad:
+#
+    # Sway has a "scratchpad", which is a bag of holding for windows.
+    # You can send windows there and get them back later.
+
+    # Move the currently focused window to the scratchpad
+    # Float + resize first, or tiled windows come back default-small.
+    bindsym $mod+Shift+s floating enable, resize set 85 ppt 85 ppt, move scratchpad
+
+    # Show the next scratchpad window or hide the focused scratchpad window.
+    # If there are multiple scratchpad windows, this command cycles through them.
+    bindsym $mod+s scratchpad show
+
+    bindgesture swipe:right workspace prev
+    bindgesture swipe:left workspace next
+#
+# Resizing containers:
+#
+mode "resize" {
+    # left will shrink the containers width
+    # right will grow the containers width
+    # up will shrink the containers height
+    # down will grow the containers height
+    bindsym $left resize shrink width 10px
+    bindsym $down resize grow height 10px
+    bindsym $up resize shrink height 10px
+    bindsym $right resize grow width 10px
+
+    # Ditto, with arrow keys
+    bindsym Left resize shrink width 10px
+    bindsym Down resize grow height 10px
+    bindsym Up resize shrink height 10px
+    bindsym Right resize grow width 10px
+
+    # Return to default mode
+    bindsym Return mode "default"
+    bindsym Escape mode "default"
+}
+bindsym $mod+r mode "resize"
+bindswitch --reload --locked lid:on exec ~/.config/sway/scripts/lid-close.sh
+bindswitch --reload --locked lid:off output eDP-1 enable
+
+#gaps
+gaps inner 8
+gaps outer 4
+smart_gaps on
+smart_borders on
+default_border pixel 2
+
+
+
+# waybar started as a systemd user unit (Restart=on-failure survives
+# crashes); same unit serves Hyprland
+exec mako
+
+# Without this, GUI privilege prompts never appear.
+exec lxpolkit
+exec swayidle -w \
+	timeout 30 'brightnessctl -d tpacpi::kbd_backlight set 0' resume 'brightnessctl -d tpacpi::kbd_backlight set 1' \
+	timeout 900 '$lock' \
+	timeout 1800 'swaymsg "output * dpms off"' resume 'swaymsg "output * dpms on"' \
+	before-sleep '$lock' \
+	after-resume '~/.config/sway/scripts/fix-resume.sh'
+exec_always brightnessctl -d tpacpi::kbd_backlight set 1
+#exec mako
+#exec sleep 1 && keepassxc
+# Tray icons are lost if an app registers before waybar. Parens, not braces:
+# sway reads { as a config block.
+exec kanshi
+
+# blueman-applet and nm-applet are commented out: the mechabar waybar
+# modules handle network and bluetooth (network.jsonc / bluetooth.jsonc
+# menus). Re-add these two lines to the exec block below if the bar is
+# rolled back to main.
+exec /usr/libexec/sway-systemd/wait-sni-ready && ( nextcloud & )
+exec swaymsg "workspace 8; exec flatpak run com.bitwarden.desktop"
+
+exec swaymsg "workspace 1; exec $term"
+exec swaymsg "workspace 5; exec flatpak run org.signal.Signal" 
+exec swaymsg "workspace 2; exec flatpak run org.mozilla.firefox" 
+exec swaymsg "workspace 5; exec flatpak run io.github.mimbrero.WhatsAppDesktop"
+exec swaymsg "workspace 9; exec flatpak run ch.protonmail.protonmail-bridge"
+exec wl-paste -t text --watch clipman store
+
+# swaymsg -t get_tree
+for_window [class="whatsapp-desktop-linux"] move to workspace 5
+for_window [app_id="web.whatsapp.com"] move to workspace 5
+for_window [class="Signal"] move to workspace 5
+for_window [app_id="org.keepassxc.KeePassXC"] move to workspace 8
+# Electron reports app_id on Wayland, class on XWayland.
+for_window [app_id="bitwarden"] move to workspace 8
+for_window [app_id="com.bitwarden.desktop"] move to workspace 8
+for_window [class="bitwarden"] move to workspace 8
+for_window [class="bitwarden"] focus_on_window_activation focus
+for_window [app_id="org.kde.kalk"] floating enable
+# The Bridge keeps a small no-icon window (real app_id differs from the
+# flatpak id); the two variants cover app_id churn across versions.
+for_window [app_id="ch.proton.bridge-gui"] move to workspace 9
+for_window [app_id="ch.protonmail.protonmail-bridge"] move to workspace 9
+
+# Helpers float by default: tile layout does nothing for them
+for_window [app_id="org.gnome.Nautilus"] floating enable
+for_window [app_id="org.pulseaudio.pavucontrol"] floating enable
+for_window [app_id="wdisplays"] floating enable
+
+#for_window [] border none
+
+# No fixed workspace->output assignments: mod+N switches to workspace N on
+# the focused monitor, or to the existing workspace N wherever it lives.
+# Unfixed also means undocking leaves everything on the laptop panel.
+
+### Outputs when docked
+# Layout (mode/position/transform) is kanshi's job now - see
+# ~/.config/kanshi/config. Sway config output lines would fight kanshi on
+# reload, and connector names (DP-x) shuffle between dock reconnects.
+
+include /etc/sway/config.d/*

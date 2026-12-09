@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+
+# Image-owned default configs with per-entry user ownership:
+#
+#   managed entry missing in $HOME        -> linked into /etc/skel
+#   identical to the skel copy            -> converted to a link
+#   modified locally                      -> kept untouched, user maintains it
+#   --force                               -> overwrite even modified entries
+#
+# So creating e.g. $HOME/.config/nvim with your own configuration is an
+# explicit override: that one entry becomes yours until you force or remove
+# it. The nvim plugin and tool trees are $HOME state from the first nvim
+# start (lazy and mason install what the config declares); only the state
+# trees that never self-install (zplug repos, tmux tpm/plugins) ship as
+# skel copies and materialize here if missing.
+#
+# usage: skel-sync [--dry-run] [--force]
+
+set -u
+
+SKEL="/etc/skel"
+FORCE=0
+DRY=0
+for arg in "$@"; do
+	case "$arg" in
+	--force) FORCE=1 ;;
+	--dry-run) DRY=1 ;;
+	esac
+done
+
+act() {
+	# act <description> <command...>
+	local desc="$1"
+	shift
+	if [ "$DRY" = 1 ]; then
+		echo "dry-run: $desc"
+		return 0
+	fi
+	"$@"
+}
+
+# 1. config entries: link or adopt, never clobber without --force
+for entry in .zshenv .zshrc .p10k.zsh .config/nvim .config/tmux .config/sway .config/swaylock .config/rofi; do
+	src="$SKEL/$entry"
+	dst="$HOME/$entry"
+	[ -e "$src" ] || continue
+	mkdir -p "$(dirname "$dst")"
+
+	if [ -L "$dst" ] && [ "$(readlink "$dst" 2>/dev/null)" = "$src" ]; then
+		continue
+	fi
+
+	if [ -e "$dst" ]; then
+		if diff -r -q "$src" "$dst" >/dev/null 2>&1; then
+			if [ ! -L "$dst" ]; then
+				act "convert $entry to image link" rm -f "$dst"
+				[ "$DRY" = 0 ] && ln -s "$src" "$dst"
+			fi
+			continue
+		fi
+		if [ "$FORCE" = 0 ]; then
+			continue
+		fi
+		act "force-replace modified $entry" true
+		act "back up $entry to $dst.user" mv "$dst" "$dst.user"
+		[ "$DRY" = 0 ] && ln -s "$src" "$dst"
+		continue
+	fi
+	act "link $entry" true
+	[ "$DRY" = 0 ] && ln -s "$src" "$dst"
+done
+
+# 2. trees that never self-install materialize if missing (zplug repos,
+#   tmux tpm/plugins). nvim trees need nothing: lazy and mason install them
+#   on the first nvim start, and everything lives in $HOME from then on.
+mkdir -p "$HOME/.config/zsh-zplug" "$HOME/.tmux/plugins"
+if [ -d "$SKEL/.config/zsh-zplug/repos" ] && [ ! -e "$HOME/.config/zsh-zplug/repos" ]; then
+	act "materialize zplug repos" cp -r "$SKEL/.config/zsh-zplug/repos" "$HOME/.config/zsh-zplug/repos"
+fi
+if [ -d "$SKEL/.tmux/plugins" ] && [ ! -e "$HOME/.tmux/plugins" ]; then
+	act "materialize tmux plugins" cp -r "$SKEL/.tmux/plugins" "$HOME/.tmux/plugins"
+fi
