@@ -47,18 +47,22 @@ for entry in .zshenv .zshrc .p10k.zsh .config/nvim .config/tmux .config/sway .co
 	mkdir -p "$(dirname "$dst")"
 
 	if [ -L "$dst" ] && [ "$(readlink "$dst" 2>/dev/null)" = "$src" ]; then
+		[ "$DRY" = 1 ] && echo "in sync: $entry (image link)"
 		continue
 	fi
 
 	if [ -e "$dst" ]; then
 		if diff -r -q "$src" "$dst" >/dev/null 2>&1; then
-			if [ ! -L "$dst" ]; then
+			if [ -L "$dst" ]; then
+				act "in sync $entry (same content, own link target)" true
+			else
 				act "convert $entry to image link" rm -f "$dst"
 				[ "$DRY" = 0 ] && ln -s "$src" "$dst"
 			fi
 			continue
 		fi
 		if [ "$FORCE" = 0 ]; then
+			act "keep $entry (locally modified, user-owned)" true
 			continue
 		fi
 		act "force-replace modified $entry" true
