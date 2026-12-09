@@ -39,7 +39,7 @@ act() {
 }
 
 # 1. config entries: link or adopt, never clobber without --force
-for entry in .zshenv .zshrc .p10k.zsh .config/nvim .config/tmux .config/sway .config/swaylock .config/rofi .config/kanshi; do
+for entry in .zshenv .zshrc .p10k.zsh .config/nvim .config/tmux .config/sway .config/swaylock .config/rofi; do
 	src="$SKEL/$entry"
 	dst="$HOME/$entry"
 	[ -e "$src" ] || continue
