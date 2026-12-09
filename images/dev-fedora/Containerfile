@@ -119,6 +119,11 @@ RUN R=/etc/skel/.config/zsh-zplug/repos && \
     git clone -q --depth 1 https://github.com/zsh-users/zsh-completions $R/zsh-users/zsh-completions && \
     git clone -q --depth 1 https://github.com/ohmyzsh/ohmyzsh $R/robbyrussell/oh-my-zsh
 
+# --- nvim: config ships in skel, plugins and tools install on first start -----
+# lazy and mason write into the per-user $HOME tree; that survives all
+# updates, so only the config (with lazy-lock.json pinning plugin versions)
+# travels with the image. First launch needs network once.
+
 # Bitwarden comes from Flathub (com.bitwarden.desktop), not from the Cloudsmith
 # RPM repo: that repo last published 1.25.0 in March 2021, and a client that old
 # cannot derive an Argon2id master key, so every login fails as a wrong password.
