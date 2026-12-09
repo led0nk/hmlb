@@ -10,6 +10,10 @@ set -u
 SKEL="/etc/skel"
 stamp_home="$HOME/.bake-stamp"
 
+# opt-out: a user who wants their own config drops this marker file and
+# skel-sync leaves $HOME alone from then on
+[ -e "$HOME/.skel-sync-ignore" ] && exit 0
+
 mkdir -p "$HOME/.config"
 ln -sfn "$SKEL/.zshenv" "$HOME/.zshenv"
 ln -sfn "$SKEL/.zshrc" "$HOME/.zshrc"
