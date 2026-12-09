@@ -1,6 +1,6 @@
 # Digest-pinned so Renovate's docker manager bumps tag+digest; major bumps
 # (45->46) review-only, digest/patch bumps automerge (renovate.json).
-FROM quay.io/fedora/fedora-silverblue:45@sha256:6fed6c8b390fa1ea524994466d1f95d49b7cf2a42537013ad263a6d323c537e0
+FROM quay.io/fedora/fedora-silverblue:45@sha256:1b457c42e1b14ca0ce825d65b4b8fe203305847902ae6ecb976ad2882fe70147
 
 #RUN rpm-ostree override remove \
 #        firefox \
