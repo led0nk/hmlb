@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+
+# Image-owned configs and toolsets: the configs are symlinks into /etc/skel
+# (so every rebase ships them to every user), the writable trees refresh here
+# whenever a new bake stamp arrives. Anything the user edits inside the
+# managed paths is overwritten by the image by design.
+
+set -u
+
+SKEL="/etc/skel"
+stamp_home="$HOME/.bake-stamp"
+
+mkdir -p "$HOME/.config"
+ln -sfn "$SKEL/.zshenv" "$HOME/.zshenv"
+ln -sfn "$SKEL/.zshrc" "$HOME/.zshrc"
+ln -sfn "$SKEL/.p10k.zsh" "$HOME/.p10k.zsh"
+ln -sfn "$SKEL/.config/nvim" "$HOME/.config/nvim"
+ln -sfn "$SKEL/.config/tmux" "$HOME/.config/tmux"
+ln -sfn "$SKEL/.tmux" "$HOME/.tmux"
+
+# 2. writable trees follow the bake stamp
+stamp_skel="$(cat "$SKEL/.bake-stamp" 2>/dev/null)" || exit 0
+[ "$stamp_skel" = "$(cat "$stamp_home" 2>/dev/null)" ] && exit 0
+command -v rsync >/dev/null || exit 0
+
+mkdir -p "$HOME/.local/share/nvim" "$HOME/.config/zsh-zplug" "$HOME/.tmux"
+for d in lazy mason site; do
+	[ -d "$SKEL/.local/share/nvim/$d" ] && \
+		rsync -a --delete "$SKEL/.local/share/nvim/$d/" "$HOME/.local/share/nvim/$d/"
+done
+[ -d "$SKEL/.config/zsh-zplug/repos" ] && \
+	rsync -a --delete "$SKEL/.config/zsh-zplug/repos/" "$HOME/.config/zsh-zplug/repos/"
+[ -d "$SKEL/.tmux/plugins" ] && \
+	rsync -a --delete "$SKEL/.tmux/plugins/" "$HOME/.tmux/plugins/"
+
+printf '%s\n' "$stamp_skel" > "$stamp_home"

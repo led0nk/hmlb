@@ -124,6 +124,37 @@ RUN R=/etc/skel/.config/zsh-zplug/repos && \
 # updates, so only the config (with lazy-lock.json pinning plugin versions)
 # travels with the image. First launch needs network once.
 
+# --- nvim: bake the trees into skel --------------------------------------------
+# lazy clones from the committed lazy-lock.json and mason installs the tool
+# set into /etc/skel/.local/share/nvim, so the image ships a complete editor.
+# The retry loop exists because a slow npm install dies when the headless
+# nvim process exits; the hard test -f gates make an incomplete tree fail
+# the build instead of shipping it.
+RUN HOME=/etc/skel nvim --headless "+Lazy! sync" +qa
+RUN bash -c 'for i in 1 2 3; do \
+      HOME=/etc/skel nvim --headless +"lua local ok,m=pcall(require,\"mason-registry\"); if ok then for _,p in ipairs({ \"stylua\",\"prettier\",\"checkmake\" }) do if not m.is_installed(p) then m.get_package(p):install() end end end; vim.wait(420000,function() local o,m2=pcall(require,\"mason-registry\"); return o and m2.is_installed(\"stylua\") and m2.is_installed(\"prettier\") and m2.is_installed(\"checkmake\") end,5000)" +qa; \
+      test -f /etc/skel/.local/share/nvim/mason/bin/stylua && test -f /etc/skel/.local/share/nvim/mason/bin/prettier && test -f /etc/skel/.local/share/nvim/mason/bin/checkmake && break; \
+    done; \
+    test -f /etc/skel/.local/share/nvim/mason/bin/stylua && test -f /etc/skel/.local/share/nvim/mason/bin/prettier && test -f /etc/skel/.local/share/nvim/mason/bin/checkmake'
+
+# --- tmux: bake tpm and the plugins into skel ----------------------------------
+RUN R=/etc/skel/.tmux/plugins && \
+    mkdir -p $R/zsh-users && git clone -q --depth 1 https://github.com/tmux-plugins/tpm $R/tpm && \
+    git clone -q --depth 1 https://github.com/tmux-plugins/tmux-resurrect $R/tmux-resurrect && \
+    git clone -q --depth 1 https://github.com/tmux-plugins/tmux-continuum $R/tmux-continuum && \
+    git clone -q --depth 1 https://github.com/tmux-plugins/tmux-yank $R/tmux-yank && \
+    git clone -q --depth 1 https://github.com/laktak/extrakto $R/extrakto && \
+    git clone -q --depth 1 https://github.com/rickstaa/tmux-notify $R/tmux-notify
+
+# --- skel-sync: every login pulls image-owned states into $HOME ----------------
+# Configs are symlinks into /etc/skel (image-owned, always current after a
+# rebase). The writable trees (nvim lazy/mason/site, zplug repos, tmux
+# plugins) refresh here once per changed bake stamp. Never invents content:
+# it only ships what the bake built.
+COPY usr/bin/skel-sync /usr/bin/skel-sync
+COPY usr/lib/systemd/user/skel-sync.service /usr/lib/systemd/user/
+RUN systemctl --global enable skel-sync.service
+
 # Bitwarden comes from Flathub (com.bitwarden.desktop), not from the Cloudsmith
 # RPM repo: that repo last published 1.25.0 in March 2021, and a client that old
 # cannot derive an Argon2id master key, so every login fails as a wrong password.
