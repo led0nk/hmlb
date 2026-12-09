@@ -119,11 +119,6 @@ RUN R=/etc/skel/.config/zsh-zplug/repos && \
     git clone -q --depth 1 https://github.com/zsh-users/zsh-completions $R/zsh-users/zsh-completions && \
     git clone -q --depth 1 https://github.com/ohmyzsh/ohmyzsh $R/robbyrussell/oh-my-zsh
 
-# --- nvim: config ships in skel, plugins and tools install on first start -----
-# lazy and mason write into the per-user $HOME tree; that survives all
-# updates, so only the config (with lazy-lock.json pinning plugin versions)
-# travels with the image. First launch needs network once.
-
 # --- nvim: bake the trees into skel --------------------------------------------
 # lazy clones from the committed lazy-lock.json and mason installs the tool
 # set into /etc/skel/.local/share/nvim, so the image ships a complete editor.
@@ -146,14 +141,12 @@ RUN R=/etc/skel/.tmux/plugins && \
     git clone -q --depth 1 https://github.com/laktak/extrakto $R/extrakto && \
     git clone -q --depth 1 https://github.com/rickstaa/tmux-notify $R/tmux-notify
 
-# --- skel-sync: every login pulls image-owned states into $HOME ----------------
-# Configs are symlinks into /etc/skel (image-owned, always current after a
-# rebase). The writable trees (nvim lazy/mason/site, zplug repos, tmux
-# plugins) refresh here once per changed bake stamp. Never invents content:
-# it only ships what the bake built.
+# --- skel-sync: opt-in command to move an account to the image-owned state -----
+# Manual, like frzifus' skel-link: `skel-sync [--dry-run] [--force]` links
+# the shipped configs into $HOME and refreshes the baked trees (nvim, zplug
+# repos, tmux plugins) — missing gets linked, identical becomes a link,
+# locally modified entries stay the user's unless --force.
 COPY usr/bin/skel-sync /usr/bin/skel-sync
-COPY usr/lib/systemd/user/skel-sync.service /usr/lib/systemd/user/
-RUN systemctl --global enable skel-sync.service
 
 # Bitwarden comes from Flathub (com.bitwarden.desktop), not from the Cloudsmith
 # RPM repo: that repo last published 1.25.0 in March 2021, and a client that old
