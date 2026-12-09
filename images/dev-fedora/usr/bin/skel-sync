@@ -1,40 +1,90 @@
 #!/usr/bin/env bash
 
-# Image-owned configs and toolsets: the configs are symlinks into /etc/skel
-# (so every rebase ships them to every user), the writable trees refresh here
-# whenever a new bake stamp arrives. Anything the user edits inside the
-# managed paths is overwritten by the image by design.
+# Image-owned default configs with per-entry user ownership:
+#
+#   managed entry missing in $HOME        -> linked into /etc/skel
+#   identical to the skel copy            -> converted to a link
+#   modified locally                      -> kept untouched, user maintains it
+#   --force                               -> overwrite even modified entries
+#
+# So creating e.g. $HOME/.config/nvim with your own configuration is an
+# explicit override: that one entry becomes yours until you force or remove
+# it. The writeable trees (nvim lazy/mason/site, zplug repos, tmux plugins)
+# are state: they ship as skel copies and refresh here when the image bake
+# stamp changes.
+#
+# usage: skel-sync [--dry-run] [--force]
 
 set -u
 
 SKEL="/etc/skel"
-stamp_home="$HOME/.bake-stamp"
+FORCE=0
+DRY=0
+for arg in "$@"; do
+	case "$arg" in
+	--force) FORCE=1 ;;
+	--dry-run) DRY=1 ;;
+	esac
+done
 
-# opt-out: a user who wants their own config drops this marker file and
-# skel-sync leaves $HOME alone from then on
-[ -e "$HOME/.skel-sync-ignore" ] && exit 0
+act() {
+	# act <description> <command...>
+	local desc="$1"
+	shift
+	if [ "$DRY" = 1 ]; then
+		echo "dry-run: $desc"
+		return 0
+	fi
+	"$@"
+}
 
-mkdir -p "$HOME/.config"
-ln -sfn "$SKEL/.zshenv" "$HOME/.zshenv"
-ln -sfn "$SKEL/.zshrc" "$HOME/.zshrc"
-ln -sfn "$SKEL/.p10k.zsh" "$HOME/.p10k.zsh"
-ln -sfn "$SKEL/.config/nvim" "$HOME/.config/nvim"
-ln -sfn "$SKEL/.config/tmux" "$HOME/.config/tmux"
-ln -sfn "$SKEL/.tmux" "$HOME/.tmux"
+# 1. config entries: link or adopt, never clobber without --force
+for entry in .zshenv .zshrc .p10k.zsh .config/nvim .config/tmux; do
+	src="$SKEL/$entry"
+	dst="$HOME/$entry"
+	[ -e "$src" ] || continue
+	mkdir -p "$(dirname "$dst")"
 
-# 2. writable trees follow the bake stamp
+	if [ -L "$dst" ] && [ "$(readlink "$dst" 2>/dev/null)" = "$src" ]; then
+		continue
+	fi
+
+	if [ -e "$dst" ]; then
+		if diff -r -q "$src" "$dst" >/dev/null 2>&1; then
+			if [ ! -L "$dst" ]; then
+				act "convert $entry to image link" rm -f "$dst"
+				[ "$DRY" = 0 ] && ln -s "$src" "$dst"
+			fi
+			continue
+		fi
+		if [ "$FORCE" = 0 ]; then
+			continue
+		fi
+		act "force-replace modified $entry" true
+		act "back up $entry to $dst.user" mv "$dst" "$dst.user"
+		[ "$DRY" = 0 ] && ln -s "$src" "$dst"
+		continue
+	fi
+	act "link $entry" true
+	[ "$DRY" = 0 ] && ln -s "$src" "$dst"
+done
+
+# 2. writeable trees follow the bake stamp
 stamp_skel="$(cat "$SKEL/.bake-stamp" 2>/dev/null)" || exit 0
-[ "$stamp_skel" = "$(cat "$stamp_home" 2>/dev/null)" ] && exit 0
+stamp_home="$(cat "$HOME/.bake-stamp" 2>/dev/null)"
+[ "$stamp_skel" = "$stamp_home" ] && exit 0
 command -v rsync >/dev/null || exit 0
 
 mkdir -p "$HOME/.local/share/nvim" "$HOME/.config/zsh-zplug" "$HOME/.tmux"
 for d in lazy mason site; do
 	[ -d "$SKEL/.local/share/nvim/$d" ] && \
-		rsync -a --delete "$SKEL/.local/share/nvim/$d/" "$HOME/.local/share/nvim/$d/"
+		act "refresh nvim tree $d" rsync -a --delete "$SKEL/.local/share/nvim/$d/" "$HOME/.local/share/nvim/$d/"
 done
 [ -d "$SKEL/.config/zsh-zplug/repos" ] && \
-	rsync -a --delete "$SKEL/.config/zsh-zplug/repos/" "$HOME/.config/zsh-zplug/repos/"
+	act "refresh zplug repos" rsync -a --delete "$SKEL/.config/zsh-zplug/repos/" "$HOME/.config/zsh-zplug/repos/"
 [ -d "$SKEL/.tmux/plugins" ] && \
-	rsync -a --delete "$SKEL/.tmux/plugins/" "$HOME/.tmux/plugins/"
+	act "refresh tmux plugins" rsync -a --delete "$SKEL/.tmux/plugins/" "$HOME/.tmux/plugins/"
 
-printf '%s\n' "$stamp_skel" > "$stamp_home"
+if [ "$DRY" = 0 ]; then
+	printf '%s\n' "$stamp_skel" > "$HOME/.bake-stamp"
+fi
