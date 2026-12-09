@@ -73,8 +73,8 @@ RUN dnf install -y \
         mpv \
         yq
 
-# Enabled image-wide so a fresh user gets dock/undock handling without setup.
-RUN systemctl --global enable kanshi.service
+# kanshi launches from the sway config (`exec kanshi`) so the service stays
+# un-enabled: two instances would race on the same config.
 
 RUN dnf install -y \
         tailscale \

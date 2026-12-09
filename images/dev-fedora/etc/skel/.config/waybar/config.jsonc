@@ -1,0 +1,185 @@
+{
+	"layer": "top",
+	"position": "top",
+	"modules-left": [
+		"sway/workspaces",
+		"custom/right-arrow-dark"
+	],
+	"modules-center": [
+		"custom/left-arrow-dark",
+		"custom/profiles",
+		"custom/left-arrow-light",
+		"custom/left-arrow-dark",
+		"clock#1",
+		"custom/left-arrow-light",
+		"custom/left-arrow-dark",
+		"clock#2",
+		"custom/right-arrow-dark",
+		"custom/right-arrow-light",
+		"clock#3",
+		"custom/right-arrow-dark"
+	],
+	"modules-right": [
+		"custom/left-arrow-dark",
+		"bluetooth",
+		"custom/left-arrow-light",
+		"custom/left-arrow-dark",
+		"network",
+		"custom/left-arrow-light",
+		"custom/left-arrow-dark",
+		"pulseaudio",
+		"custom/left-arrow-light",
+		"custom/left-arrow-dark",
+		"memory",
+		"custom/left-arrow-light",
+		"custom/left-arrow-dark",
+		"cpu",
+		"custom/left-arrow-light",
+		"custom/left-arrow-dark",
+		"battery",
+		"custom/left-arrow-light",
+		"custom/left-arrow-dark",
+		"custom/notification",
+		"tray"
+	],
+	"custom/left-arrow-dark": {
+		"format": "",
+		"tooltip": false
+	},
+	"custom/left-arrow-light": {
+		"format": "",
+		"tooltip": false
+	},
+	"custom/right-arrow-dark": {
+		"format": "",
+		"tooltip": false
+	},
+	"custom/right-arrow-light": {
+		"format": "",
+		"tooltip": false
+	},
+	"sway/workspaces": {
+		"disable-scroll": true,
+		"format": "{name}"
+	},
+	"clock#1": {
+		"format": "{:%a}",
+		"tooltip": false
+	},
+	"clock#2": {
+		"format": "{:%H:%M}",
+		"tooltip": false
+	},
+	"clock#3": {
+		"format": "{:%d-%m}",
+		"tooltip": false
+	},
+	"pulseaudio": {
+		"format": "{icon} {volume:2}%",
+		"format-bluetooth": "{icon}  {volume}%",
+		"format-muted": "MUTE",
+		"format-icons": {
+			"headphones": "",
+			"default": [
+				"",
+				""
+			]
+		},
+		"scroll-step": 5,
+		"on-click": "pamixer -t",
+		"on-click-right": "pavucontrol"
+	},
+	"memory": {
+		"interval": 5,
+		"format": "Mem {}%"
+	},
+	"cpu": {
+		"interval": 5,
+		"format": "CPU {usage:2}%"
+	},
+	"tray": {
+		"icon-size": 20
+	},
+	"custom/notification": {
+		"tooltip": false,
+		"format": "{icon}",
+		"format-icons": {
+			"notification": "<span foreground='#d20f0d'><sup>●</sup></span>",
+			"none": "",
+			"dnd-notification": "<span foreground='#d20f0d'><sup>●</sup></span>",
+			"dnd-none": ""
+		},
+		"return-type": "json",
+		"exec-if": "which makoctl",
+		"exec": "~/.config/waybar/scripts/mako.sh",
+		"on-click": "makoctl mode -t do-not-disturb",
+		"on-click-right": "makoctl clear",
+		"escape": true
+	},
+	"network": {
+		"interval": 10,
+		"format": "󰤨",
+		"format-wifi": "{icon}",
+		"format-icons": [
+			"󰤟",
+			"󰤢",
+			"󰤥",
+			"󰤨"
+		],
+		"format-disconnected": "󰤯",
+		"format-disabled": "󰤮",
+		"format-ethernet": "󰈀",
+		"min-length": 2,
+		"max-length": 2,
+		"on-click": "~/.config/waybar/scripts/float-menu -e ~/.config/waybar/scripts/network menu",
+		"on-click-right": "~/.config/waybar/scripts/network off",
+		"tooltip-format": "Gateway: {gwaddr}",
+		"tooltip-format-wifi": "  Network: {essid}\n  IP Addr: {ipaddr}/{cidr}\n Strength: {signalStrength}%\nFrequency: {frequency} GHz",
+		"tooltip-format-disconnected": "Wi-Fi Disconnected",
+		"tooltip-format-disabled": "Wi-Fi Off",
+		"tooltip-format-ethernet": "Interface: {ifname}"
+	},
+	"bluetooth": {
+		"format": "󰂯",
+		"format-on": "󰂰",
+		"format-connected": "󰂱",
+		"format-off": "󰂲",
+		"format-disabled": "󰂲",
+		"min-length": 2,
+		"max-length": 2,
+		"on-click": "~/.config/waybar/scripts/float-menu -e ~/.config/waybar/scripts/bluetooth menu",
+		"on-click-right": "~/.config/waybar/scripts/bluetooth off",
+		"tooltip-format": "Device Addr: {device_address}",
+		"tooltip-format-on": "Bluetooth Disconnected",
+		"tooltip-format-connected": "Device: {device_alias}",
+		"tooltip-format-off": "Bluetooth Off",
+		"tooltip-format-disabled": "Bluetooth Disabled",
+		"tooltip-format-connected-battery": " Device: {device_alias}\nBattery: {device_battery_percentage}%",
+		"tooltip-format-enumerate-connected": "Device: {device_alias}",
+		"tooltip-format-enumerate-connected-battery": " Device: {device_alias}\nBattery: {device_battery_percentage}%"
+	},
+	"battery": {
+		"states": {
+			"good": 95,
+			"warning": 30,
+			"critical": 15
+		},
+		"format": "{icon} {capacity}%",
+		"format-icons": [
+			"",
+			"",
+			"",
+			"",
+			""
+		],
+		"on-click": "~/.config/waybar/scripts/profiles cycle",
+		"signal": 8
+	},
+	"custom/profiles": {
+		"interval": 5,
+		"return-type": "json",
+		"exec": "~/.config/waybar/scripts/profiles",
+		"on-click": "~/.config/waybar/scripts/profiles cycle",
+		"signal": 8
+	}
+}

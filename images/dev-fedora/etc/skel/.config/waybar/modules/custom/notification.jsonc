@@ -1,0 +1,18 @@
+{
+	"custom/notification": {
+		"tooltip": false,
+		"format": "{icon}",
+		"format-icons": {
+			"notification": "<span foreground='#d20f0d'><sup>●</sup></span>",
+			"none": "",
+			"dnd-notification": "<span foreground='#d20f0d'><sup>●</sup></span>",
+			"dnd-none": ""
+		},
+		"return-type": "json",
+		"exec-if": "which makoctl",
+		"exec": "~/.config/waybar/scripts/mako.sh",
+		"on-click": "makoctl mode -t do-not-disturb",
+		"on-click-right": "makoctl clear",
+		"escape": true
+	}
+}
