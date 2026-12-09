@@ -138,15 +138,15 @@ RUN dnf install -y pcsc-lite-devel rustup gcc && \
 # --- nvim: bake the trees into skel --------------------------------------------
 # lazy clones from the committed lazy-lock.json and mason installs the tool
 # set into /etc/skel/.local/share/nvim, so the image ships a complete editor.
-# The retry loop exists because a slow npm install dies when the headless
-# nvim process exits; the hard test -f gates make an incomplete tree fail
-# the build instead of shipping it.
-RUN HOME=/etc/skel nvim --headless "+Lazy! sync" +qa
-RUN bash -c 'for i in 1 2 3; do \
-      HOME=/etc/skel nvim --headless +"lua local ok,m=pcall(require,\"mason-registry\"); if ok then for _,p in ipairs({ \"stylua\",\"prettier\",\"checkmake\" }) do if not m.is_installed(p) then m.get_package(p):install() end end end; vim.wait(420000,function() local o,m2=pcall(require,\"mason-registry\"); return o and m2.is_installed(\"stylua\") and m2.is_installed(\"prettier\") and m2.is_installed(\"checkmake\") end,5000)" +qa; \
-      test -f /etc/skel/.local/share/nvim/mason/bin/stylua && test -f /etc/skel/.local/share/nvim/mason/bin/prettier && test -f /etc/skel/.local/share/nvim/mason/bin/checkmake && break; \
-    done; \
-    test -f /etc/skel/.local/share/nvim/mason/bin/stylua && test -f /etc/skel/.local/share/nvim/mason/bin/prettier && test -f /etc/skel/.local/share/nvim/mason/bin/checkmake'
+# gcc ships for the treesitter parser compiles and is removed after. One
+# patient nvim process does all the mason installs: exits kill slow npm
+# installs mid-flight, so the retries this replaced never let prettier
+# finish; the hard test -f gate fails the build on an incomplete tree.
+RUN dnf install -y gcc && \
+    HOME=/etc/skel nvim --headless "+Lazy! sync" +qa && \
+    HOME=/etc/skel nvim --headless +"lua local ok,m=pcall(require,\"mason-registry\"); if ok then for _,p in ipairs({ \"stylua\",\"prettier\",\"checkmake\" }) do if not m.is_installed(p) then m.get_package(p):install() end end end; vim.wait(1200000,function() local o,m2=pcall(require,\"mason-registry\"); return o and m2.is_installed(\"stylua\") and m2.is_installed(\"prettier\") and m2.is_installed(\"checkmake\") end,5000)" +qa && \
+    test -f /etc/skel/.local/share/nvim/mason/bin/stylua && test -f /etc/skel/.local/share/nvim/mason/bin/prettier && test -f /etc/skel/.local/share/nvim/mason/bin/checkmake && \
+    dnf remove -y gcc
 
 # --- tmux: bake tpm and the plugins into skel ----------------------------------
 RUN R=/etc/skel/.tmux/plugins && \
