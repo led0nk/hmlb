@@ -68,6 +68,7 @@ RUN dnf install -y \
         slurp \
         grimshot \
         tldr \
+        atuin \
         imv \
         mpv \
         yq
@@ -101,6 +102,22 @@ RUN dnf install -y \
         v4l-utils \
         wf-recorder \
         gammastep
+
+# --- zsh: bake zplug + declared plugins into skel ------------------------------
+# zsh sources $HOME/.zshenv on every invocation, so the skel copy pins the
+# read-only zplug code against a writable per-user plugin tree. Repos are
+# pre-seeded with git clones instead of `zplug install` (its non-interactive
+# check misreports a fresh tree as installed); zplug load only consumes them
+# at runtime.
+COPY etc/skel/ /etc/skel/
+RUN R=/etc/skel/.config/zsh-zplug/repos && \
+    git clone -q --depth 1 https://github.com/zplug/zplug /usr/lib/zplug && \
+    mkdir -p $R/zsh-users $R/romkatv $R/robbyrussell && \
+    git clone -q --depth 1 https://github.com/romkatv/powerlevel10k $R/romkatv/powerlevel10k && \
+    git clone -q --depth 1 https://github.com/zsh-users/zsh-syntax-highlighting $R/zsh-users/zsh-syntax-highlighting && \
+    git clone -q --depth 1 https://github.com/zsh-users/zsh-autosuggestions $R/zsh-users/zsh-autosuggestions && \
+    git clone -q --depth 1 https://github.com/zsh-users/zsh-completions $R/zsh-users/zsh-completions && \
+    git clone -q --depth 1 https://github.com/ohmyzsh/ohmyzsh $R/robbyrussell/oh-my-zsh
 
 # Bitwarden comes from Flathub (com.bitwarden.desktop), not from the Cloudsmith
 # RPM repo: that repo last published 1.25.0 in March 2021, and a client that old
