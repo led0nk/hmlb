@@ -9,9 +9,10 @@
 #
 # So creating e.g. $HOME/.config/nvim with your own configuration is an
 # explicit override: that one entry becomes yours until you force or remove
-# it. The writeable trees (nvim lazy/mason/site, zplug repos, tmux plugins)
-# are state: they ship as skel copies and refresh here when the image bake
-# stamp changes.
+# it. The nvim plugin and tool trees are $HOME state from the first nvim
+# start (lazy and mason install what the config declares); only the state
+# trees that never self-install (zplug repos, tmux tpm/plugins) ship as
+# skel copies and materialize here if missing.
 #
 # usage: skel-sync [--dry-run] [--force]
 
@@ -69,22 +70,13 @@ for entry in .zshenv .zshrc .p10k.zsh .config/nvim .config/tmux .config/sway .co
 	[ "$DRY" = 0 ] && ln -s "$src" "$dst"
 done
 
-# 2. writeable trees follow the bake stamp
-stamp_skel="$(cat "$SKEL/.bake-stamp" 2>/dev/null)" || exit 0
-stamp_home="$(cat "$HOME/.bake-stamp" 2>/dev/null)"
-[ "$stamp_skel" = "$stamp_home" ] && exit 0
-command -v rsync >/dev/null || exit 0
-
-mkdir -p "$HOME/.local/share/nvim" "$HOME/.config/zsh-zplug" "$HOME/.tmux"
-for d in lazy mason site; do
-	[ -d "$SKEL/.local/share/nvim/$d" ] && \
-		act "refresh nvim tree $d" rsync -a --delete "$SKEL/.local/share/nvim/$d/" "$HOME/.local/share/nvim/$d/"
-done
-[ -d "$SKEL/.config/zsh-zplug/repos" ] && \
-	act "refresh zplug repos" rsync -a --delete "$SKEL/.config/zsh-zplug/repos/" "$HOME/.config/zsh-zplug/repos/"
-[ -d "$SKEL/.tmux/plugins" ] && \
-	act "refresh tmux plugins" rsync -a --delete "$SKEL/.tmux/plugins/" "$HOME/.tmux/plugins/"
-
-if [ "$DRY" = 0 ]; then
-	printf '%s\n' "$stamp_skel" > "$HOME/.bake-stamp"
+# 2. trees that never self-install materialize if missing (zplug repos,
+#   tmux tpm/plugins). nvim trees need nothing: lazy and mason install them
+#   on the first nvim start, and everything lives in $HOME from then on.
+mkdir -p "$HOME/.config/zsh-zplug" "$HOME/.tmux/plugins"
+if [ -d "$SKEL/.config/zsh-zplug/repos" ] && [ ! -e "$HOME/.config/zsh-zplug/repos" ]; then
+	act "materialize zplug repos" cp -r "$SKEL/.config/zsh-zplug/repos" "$HOME/.config/zsh-zplug/repos"
+fi
+if [ -d "$SKEL/.tmux/plugins" ] && [ ! -e "$HOME/.tmux/plugins" ]; then
+	act "materialize tmux plugins" cp -r "$SKEL/.tmux/plugins" "$HOME/.tmux/plugins"
 fi

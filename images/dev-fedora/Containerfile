@@ -29,7 +29,8 @@ RUN dnf install -y \
         nodejs22-npm \
         nmap \
         zoxide \
-        neovim 
+        neovim \
+        gcc 
         # pprof
 
 RUN dnf install -y \
@@ -135,18 +136,11 @@ RUN dnf install -y pcsc-lite-devel rustup gcc && \
     rm -rf "$CARGO_HOME" "$RUSTUP_HOME" /tmp/apy-install && \
     dnf remove -y pcsc-lite-devel gcc rustup
 
-# --- nvim: bake the trees into skel --------------------------------------------
-# lazy clones from the committed lazy-lock.json and mason installs the tool
-# set into /etc/skel/.local/share/nvim, so the image ships a complete editor.
-# gcc ships for the treesitter parser compiles and is removed after. One
-# patient nvim process does all the mason installs: exits kill slow npm
-# installs mid-flight, so the retries this replaced never let prettier
-# finish; the hard test -f gate fails the build on an incomplete tree.
-RUN dnf install -y gcc && \
-    HOME=/etc/skel nvim --headless "+Lazy! sync" +qa && \
-    HOME=/etc/skel nvim --headless +"lua local ok,m=pcall(require,\"mason-registry\"); if ok then for _,p in ipairs({ \"stylua\",\"prettier\",\"checkmake\" }) do if not m.is_installed(p) then m.get_package(p):install() end end end; vim.wait(1200000,function() local o,m2=pcall(require,\"mason-registry\"); return o and m2.is_installed(\"stylua\") and m2.is_installed(\"prettier\") and m2.is_installed(\"checkmake\") end,5000)" +qa && \
-    test -f /etc/skel/.local/share/nvim/mason/bin/stylua && test -f /etc/skel/.local/share/nvim/mason/bin/prettier && test -f /etc/skel/.local/share/nvim/mason/bin/checkmake && \
-    dnf remove -y gcc
+# --- nvim: raw config only -----------------------------------------------------
+# Only the configuration travels in the image. Plugins and mason tools
+# install into $HOME on the first nvim start (lazy and mason self-install
+# missing entries at startup), the compiled parsers need gcc which ships
+# in the package list for exactly that first-start compile.
 
 # --- tmux: bake tpm and the plugins into skel ----------------------------------
 RUN R=/etc/skel/.tmux/plugins && \
