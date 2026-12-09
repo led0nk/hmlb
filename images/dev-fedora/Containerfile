@@ -125,7 +125,7 @@ RUN R=/etc/skel/.config/zsh-zplug/repos && \
 # same layer. pcsc-lite-devel is build-only and removed afterwards; runtime
 # needs the pcscd daemon. /usr/bin, not /usr/local: /usr/local is a symlink
 # to /var on ostree and not part of the image.
-RUN dnf install -y pcsc-lite-devel && \
+RUN dnf install -y pcsc-lite-devel rustup gcc && \
     export CARGO_HOME=/tmp/cargo-home RUSTUP_HOME=/tmp/rustup-home && \
     /usr/bin/rustup-init -y --profile minimal --no-modify-path \
         --default-toolchain stable --default-host x86_64-unknown-linux-gnu && \
@@ -133,7 +133,7 @@ RUN dnf install -y pcsc-lite-devel && \
     cargo install --locked --version 0.5.1 --root /tmp/apy-install age-plugin-yubikey && \
     install -m 0755 /tmp/apy-install/bin/age-plugin-yubikey /usr/bin/age-plugin-yubikey && \
     rm -rf "$CARGO_HOME" "$RUSTUP_HOME" /tmp/apy-install && \
-    dnf remove -y pcsc-lite-devel
+    dnf remove -y pcsc-lite-devel gcc rustup
 
 # --- nvim: bake the trees into skel --------------------------------------------
 # lazy clones from the committed lazy-lock.json and mason installs the tool
