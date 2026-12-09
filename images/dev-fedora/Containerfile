@@ -150,7 +150,7 @@ RUN bash -c 'for i in 1 2 3; do \
 
 # --- tmux: bake tpm and the plugins into skel ----------------------------------
 RUN R=/etc/skel/.tmux/plugins && \
-    mkdir -p $R/zsh-users && git clone -q --depth 1 https://github.com/tmux-plugins/tpm $R/tpm && \
+    git clone -q --depth 1 https://github.com/tmux-plugins/tpm $R/tpm && \
     git clone -q --depth 1 https://github.com/tmux-plugins/tmux-resurrect $R/tmux-resurrect && \
     git clone -q --depth 1 https://github.com/tmux-plugins/tmux-continuum $R/tmux-continuum && \
     git clone -q --depth 1 https://github.com/tmux-plugins/tmux-yank $R/tmux-yank && \
