@@ -4,16 +4,26 @@
     "config:recommended"
   ],
   "kubernetes": {
-    "fileMatch": ["homelab/.+\\.yaml$"]
+    "fileMatch": [
+      "homelab/.+\\.yaml$"
+    ]
   },
   "flux": {
-    "fileMatch": ["homelab/.+\\.yaml$"]
+    "fileMatch": [
+      "homelab/.+\\.yaml$"
+    ]
   },
   "packageRules": [
     {
       "description": "Apps: automerge minor/patch/digest (exceptions handled below)",
-      "matchFileNames": ["homelab/apps/**"],
-      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "matchFileNames": [
+        "homelab/apps/**"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest"
+      ],
       "excludePackageNames": [
         "jellyfin/jellyfin",
         "postgres",
@@ -23,11 +33,18 @@
     },
     {
       "description": "Manually-reviewed set: patch-only automerge",
-      "matchFileNames": ["homelab/apps/**"],
-      "matchPackageNames": ["postgres", "paperless-ngx/paperless-ngx"],
-      "matchUpdateTypes": ["patch"],
+      "matchFileNames": [
+        "homelab/apps/**"
+      ],
+      "matchPackageNames": [
+        "postgres",
+        "paperless-ngx/paperless-ngx"
+      ],
+      "matchUpdateTypes": [
+        "patch"
+      ],
       "automerge": true
     }
-  ]
+  ],
+  "platformAutomerge": false
 }
-
