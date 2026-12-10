@@ -1,11 +1,6 @@
 ---
 creation_rules:
-  # Every sops-encrypted manifest in this repo carries all four recipients:
-  # the software key (flux decrypts cluster-side) and the three yubikey
-  # hardware identities (touch-to-decrypt locally). Do not drop the
-  # software recipient: the flux sops image has no yubikey plugin.
-  - path_regex: .+\.ya?ml$
-    age:
+  - age:
       - age1jmtzxhr8gr37jt4uw9h49v6m5wtyxv56lev5rvju0knuvfk57e5sfwdm77 # flux
       - age1yubikey1qt46gr5ezaljkqcfhvpzca0azhl7r0udalq6pqwej9hd4p6uv4cy6xjr375 # sops-yubikey-1
       - age1yubikey1qdn3lh3cmj8l5xrp0444cnwuhtwzaxq959hjjztvrwls4vv0qkzjxdfwqa0 # sops-yubikey-2
