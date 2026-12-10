@@ -310,5 +310,6 @@ fi
 # atuin: local shell-history database; sync stays off until it matters
 if command -v atuin >/dev/null; then
   eval "$(atuin init zsh)"
+  bindkey "^P" atuin-up-search
 fi
 
