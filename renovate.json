@@ -11,19 +11,21 @@
   },
   "packageRules": [
     {
-      "description": "dev-fedora base image: automerge digest/patch bumps, major (next Fedora) as review PR",
-      "matchPackageNames": ["quay.io/fedora/fedora-silverblue"],
-      "matchUpdateTypes": ["digest", "patch", "minor"],
-      "automerge": true
-    },
-    {
+      "description": "Apps: automerge minor/patch/digest (exceptions handled below)",
       "matchFileNames": ["homelab/apps/**"],
-      "matchUpdateTypes": ["minor"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
       "excludePackageNames": [
         "jellyfin/jellyfin",
         "postgres",
         "paperless-ngx/paperless-ngx"
       ],
+      "automerge": true
+    },
+    {
+      "description": "Manually-reviewed set: patch-only automerge",
+      "matchFileNames": ["homelab/apps/**"],
+      "matchPackageNames": ["postgres", "paperless-ngx/paperless-ngx"],
+      "matchUpdateTypes": ["patch"],
       "automerge": true
     }
   ]
