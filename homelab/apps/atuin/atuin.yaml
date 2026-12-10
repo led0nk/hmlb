@@ -37,6 +37,9 @@ spec:
       labels:
         app: atuin
     spec:
+      securityContext:
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
       containers:
         - name: atuin
           args: ["start"]
