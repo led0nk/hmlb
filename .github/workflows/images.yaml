@@ -21,7 +21,7 @@ jobs:
       none: ${{ steps.matrix.outputs.none }}
       matrix: ${{ steps.matrix.outputs.matrix }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
       - uses: dorny/paths-filter@v3
         id: paths
         if: github.event_name != 'schedule'
@@ -58,19 +58,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
       - name: Build ${{ matrix.image }}
         id: build
-        uses: redhat-actions/buildah-build@v2
+        uses: redhat-actions/buildah-build@v3.2.0
         with:
           containerfiles: images/${{ matrix.dir }}/Containerfile
           context: images/${{ matrix.dir }}
           image: ${{ matrix.image }}
           oci: false
+          squash: false
       - name: Push to GHCR
         id: push
         if: github.event_name != 'pull_request'
-        uses: redhat-actions/push-to-registry@v2
+        uses: redhat-actions/push-to-registry@v3.0.1
         with:
           image: ${{ steps.build.outputs.image }}
           tags: ${{ steps.build.outputs.tags }}
@@ -86,7 +87,7 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: sigstore/cosign-installer@v3.3.0
+      - uses: sigstore/cosign-installer@v4.1.4
         if: github.event_name != 'pull_request'
       - name: Write signing key to disk
         if: github.event_name != 'pull_request'
