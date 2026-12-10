@@ -5,5 +5,8 @@ creation_rules:
   # hardware identities (touch-to-decrypt locally). Do not drop the
   # software recipient: the flux sops image has no yubikey plugin.
   - path_regex: .+\.ya?ml$
-    age: >-
-      age1jmtzxhr8gr37jt4uw9h49v6m5wtyxv56lev5rvju0knuvfk57e5sfwdm77,age1yubikey1qt46gr5ezaljkqcfhvpzca0azhl7r0udalq6pqwej9hd4p6uv4cy6xjr375,age1yubikey1qdn3lh3cmj8l5xrp0444cnwuhtwzaxq959hjjztvrwls4vv0qkzjxdfwqa0,age1yubikey1qwdmhymnt4907vdx2x4x3fxtr5wdfcc0ndrf9c7rru5ec5kvrka7wyw9s4m
+    age:
+      - age1jmtzxhr8gr37jt4uw9h49v6m5wtyxv56lev5rvju0knuvfk57e5sfwdm77 # flux
+      - age1yubikey1qt46gr5ezaljkqcfhvpzca0azhl7r0udalq6pqwej9hd4p6uv4cy6xjr375 # sops-yubikey-1
+      - age1yubikey1qdn3lh3cmj8l5xrp0444cnwuhtwzaxq959hjjztvrwls4vv0qkzjxdfwqa0 # sops-yubikey-2
+      - age1yubikey1qwdmhymnt4907vdx2x4x3fxtr5wdfcc0ndrf9c7rru5ec5kvrka7wyw9s4m # sops-yubikey-3

@@ -1,0 +1,20 @@
+#         Name: sops-yubikey-1
+#      Created: Thu, 10 Dec 2026 14:06:23 +0000
+#   PIN policy: Once   (A PIN is required once per session, if set)
+# Touch policy: Always (A physical touch is required for every decryption)
+#    Recipient: age1yubikey1qt46gr5ezaljkqcfhvpzca0azhl7r0udalq6pqwej9hd4p6uv4cy6xjr375
+AGE-PLUGIN-YUBIKEY-1T4RHVQVZ3H7RJGQDCQHUN
+#       Serial: 24528736, Slot: 1
+#         Name: sops-yubikey-2
+#      Created: Thu, 10 Dec 2026 14:07:28 +0000
+#   PIN policy: Once   (A PIN is required once per session, if set)
+# Touch policy: Always (A physical touch is required for every decryption)
+#    Recipient: age1yubikey1qdn3lh3cmj8l5xrp0444cnwuhtwzaxq959hjjztvrwls4vv0qkzjxdfwqa0
+AGE-PLUGIN-YUBIKEY-1VPRHVQVZZAV7USSL4PA0A
+#       Serial: 32094012, Slot: 1
+#         Name: sops-yubikey-3
+#      Created: Thu, 10 Dec 2026 14:09:16 +0000
+#   PIN policy: Once   (A PIN is required once per session, if set)
+# Touch policy: Always (A physical touch is required for every decryption)
+#    Recipient: age1yubikey1qwdmhymnt4907vdx2x4x3fxtr5wdfcc0ndrf9c7rru5ec5kvrka7wyw9s4m
+AGE-PLUGIN-YUBIKEY-18JM7JQVZELZY3NC92WWFX
