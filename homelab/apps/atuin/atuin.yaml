@@ -51,9 +51,9 @@ spec:
               value: "8888"
             - name: ATUIN_DB_URI
               value: "sqlite:///data/atuin-server.db"
-            # flips to false once both accounts are registered
+            # both accounts registered; public registration stays closed
             - name: ATUIN_OPEN_REGISTRATION
-              value: "true"
+              value: "false"
           ports:
             - name: http
               containerPort: 8888
