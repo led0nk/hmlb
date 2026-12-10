@@ -39,6 +39,7 @@ spec:
     spec:
       containers:
         - name: atuin
+          args: ["start"]
           image: ghcr.io/atuinsh/atuin:18.27.0
           env:
             - name: ATUIN_HOST
