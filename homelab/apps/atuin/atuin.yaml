@@ -11,8 +11,6 @@ kind: PersistentVolumeClaim
 metadata:
   name: atuin-data
   namespace: atuin
-  labels:
-    k8up.io/backup: "true"
 spec:
   storageClassName: openebs-crucial
   accessModes:
