@@ -1,0 +1,47 @@
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: [
+    'config:recommended',
+  ],
+  // automerge happens via the api, not github native auto-merge: renovate
+  // merges its own bumps when criteria hold, hand-made PRs never self-merge
+  platformAutomerge: false,
+  kubernetes: {
+    managerFilePatterns: [
+      '/homelab/.+\\.yaml$/',
+    ],
+  },
+  flux: {
+    managerFilePatterns: [
+      '/homelab/.+\\.yaml$/',
+    ],
+  },
+  packageRules: [
+    // Apps and image folders: automerge minor/patch/digest, green CI required.
+    // Excluded: the stateful/careful set gets its own rules below.
+    {
+      matchFileNames: [
+        'homelab/apps/**',
+        'images/**',
+      ],
+      matchUpdateTypes: [
+        'minor',
+        'patch',
+        'digest',
+      ],
+      excludePackageNames: [
+        'jellyfin/jellyfin',
+        'postgres',
+        'paperless-ngx/paperless-ngx',
+      ],
+      automerge: true,
+    },
+    // Manually reviewed set: patch-only automerge, everything else lands as PR
+    {
+      matchFileNames: ['homelab/apps/**'],
+      matchPackageNames: ['postgres', 'paperless-ngx/paperless-ngx'],
+      matchUpdateTypes: ['patch'],
+      automerge: true,
+    },
+  ],
+}
