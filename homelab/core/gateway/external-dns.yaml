@@ -46,7 +46,7 @@ spec:
       - --managed-record-types=AAAA
     env:
       - name: CF_API_TOKEN
-        value: file:/cloudflare/token
-    secretConfiguration:
-      enabled: true
-      mountPath: /cloudflare
+        valueFrom:
+          secretKeyRef:
+            name: external-dns-external-dns
+            key: token
