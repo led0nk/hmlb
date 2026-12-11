@@ -43,7 +43,7 @@ spec:
             claimName: sabnzbd-config
       initContainers:
         - name: copy-config
-          image: alpine:3.24
+          image: alpine:3.25
           envFrom:
             - secretRef:
                 name: nzbget-server-credentials
