@@ -52,7 +52,7 @@ spec:
           type: RuntimeDefault
       containers:
       - name: sync
-        image: ghcr.io/crosbyh/obsidian-headless-sync-docker:0.0.12
+        image: ghcr.io/crosbyh/obsidian-headless-sync-docker:0.0.14
         env:
         - name: PUID
           value: '1000'
