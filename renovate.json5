@@ -17,6 +17,12 @@
     ],
   },
   packageRules: [
+    // CI actions: one bundled PR, always human-reviewed
+    {
+      matchManagers: ['github-actions'],
+      groupName: 'ci',
+      automerge: false,
+    },
     // Apps and image folders: automerge minor/patch/digest, green CI required.
     // Excluded: the stateful/careful set gets its own rules below.
     {
