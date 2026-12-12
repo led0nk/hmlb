@@ -49,5 +49,13 @@
       matchUpdateTypes: ['patch'],
       automerge: true,
     },
+    {
+      // Postgres majors need a data migration (PG17 data is incompatible with
+      // PG19 binaries): suppress renovate PRs until the upgrade is
+      // deliberately scheduled. Patch updates keep flowing.
+      matchPackageNames: ['postgres'],
+      matchUpdateTypes: ['major'],
+      enabled: false,
+    },
   ],
 }
