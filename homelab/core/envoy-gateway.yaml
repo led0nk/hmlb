@@ -39,7 +39,7 @@ spec:
       version: 1.10.1
   values:
     deployment:
-      replicas: 3 # NOTE: match node count to avoid invalid dns entries.
+      replicas: 2 # one per worker node
       pod:
         labels:
           test: "true"
