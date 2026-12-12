@@ -1,7 +1,7 @@
 # Resolves the rolling 45 tag: Fedora's quay prunes old tag manifests within
 # roughly two days, so digest pins break every build that soon - tag-only
 # builds always resolve, and the image stamp records what actually built.
-FROM quay.io/fedora/fedora-silverblue:45
+FROM quay.io/fedora/fedora-silverblue:46
 
 #RUN rpm-ostree override remove \
 #        firefox \
