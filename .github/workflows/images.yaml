@@ -22,7 +22,7 @@ jobs:
       matrix: ${{ steps.matrix.outputs.matrix }}
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: dorny/paths-filter@v3
+      - uses: dorny/paths-filter@v4
         id: paths
         if: github.event_name != 'schedule'
         with:
@@ -82,7 +82,7 @@ jobs:
             --disable-content-trust
       - name: Login to GitHub Container Registry
         if: github.event_name != 'pull_request'
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}

@@ -14,14 +14,14 @@ jobs:
     env:
       FLATE_CACHE_DIR: ${{ github.workspace }}/.flate-cache
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version: stable
 
       - name: Restore flate chart cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ github.workspace }}/.flate-cache
           key: flate-${{ runner.os }}-${{ runner.arch }}

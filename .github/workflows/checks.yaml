@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: YAML lint (duplicate keys)
         run: make lint
 
@@ -22,7 +22,7 @@ jobs:
       matrix: ${{ steps.detect.outputs.matrix }}
       none: ${{ steps.detect.outputs.none }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Detect bumped container images
         id: detect
         env:
@@ -47,7 +47,7 @@ jobs:
       fail-fast: false
       max-parallel: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Trivy scan ${{ matrix.image }}
         run: make trivy-image IMG="${{ matrix.image }}"
 
@@ -55,8 +55,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version: stable
       - name: Render + schema + secret tripwire
