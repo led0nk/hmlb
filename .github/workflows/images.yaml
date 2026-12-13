@@ -65,7 +65,7 @@ jobs:
         with:
           containerfiles: images/${{ matrix.dir }}/Containerfile
           context: images/${{ matrix.dir }}
-          image: ${{ matrix.image }}
+          image: led0nk/${{ matrix.dir }}
           oci: false
           squash: false
       - name: Push to GHCR
@@ -73,7 +73,7 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: redhat-actions/push-to-registry@v3.0.1
         with:
-          image: ${{ matrix.dir }}
+          image: ${{ steps.build.outputs.image }}
           tags: ${{ steps.build.outputs.tags }}
           registry: ghcr.io
           username: ${{ github.actor }}
