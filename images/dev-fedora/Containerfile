@@ -91,6 +91,8 @@ RUN dnf install -y \
         gh \
         lxpolkit.x86_64 \
         protobuf-compiler \
+        gcc \
+        make \
         rclone
 
 RUN systemctl enable tailscaled
@@ -127,7 +129,7 @@ RUN R=/etc/skel/.config/zsh-zplug/repos && \
 # same layer. pcsc-lite-devel is build-only and removed afterwards; runtime
 # needs the pcscd daemon. /usr/bin, not /usr/local: /usr/local is a symlink
 # to /var on ostree and not part of the image.
-RUN dnf install -y pcsc-lite-devel rustup gcc && \
+RUN dnf install -y pcsc-lite-devel rustup && \
     export CARGO_HOME=/tmp/cargo-home RUSTUP_HOME=/tmp/rustup-home && \
     /usr/bin/rustup-init -y --profile minimal --no-modify-path \
         --default-toolchain stable --default-host x86_64-unknown-linux-gnu && \
@@ -135,13 +137,14 @@ RUN dnf install -y pcsc-lite-devel rustup gcc && \
     cargo install --locked --version 0.5.1 --root /tmp/apy-install age-plugin-yubikey && \
     install -m 0755 /tmp/apy-install/bin/age-plugin-yubikey /usr/bin/age-plugin-yubikey && \
     rm -rf "$CARGO_HOME" "$RUSTUP_HOME" /tmp/apy-install && \
-    dnf remove -y pcsc-lite-devel gcc rustup
+    dnf remove -y pcsc-lite-devel rustup
 
 # --- nvim: raw config only -----------------------------------------------------
 # Only the configuration travels in the image. Plugins and mason tools
 # install into $HOME on the first nvim start (lazy and mason self-install
-# missing entries at startup), the compiled parsers need gcc which ships
-# in the package list for exactly that first-start compile.
+# missing entries at startup); the compiled parsers and nvim plugin builds
+# like telescope-fzf-native need the gcc and make in the dev tool block,
+# which ships permanently (no longer removed by the yubikey layer).
 
 # --- tmux: bake tpm and the plugins into skel ----------------------------------
 RUN R=/etc/skel/.tmux/plugins && \
