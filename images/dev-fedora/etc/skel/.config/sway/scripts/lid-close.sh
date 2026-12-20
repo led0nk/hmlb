@@ -1,13 +1,12 @@
 #!/usr/bin/bash
 
-# Lid close: suspend, unless other outputs are active (docked setup) - then
-# only blank the laptop panel, as the old bindswitch did.
+# Lid close: dock -> blank laptop panel, suspend only undocked. shortcut: dock
+# match is Lenovo 40AY/USB-C Dock only, widen the grep if the dock changes.
 
 set -u
 
-if [ "$(swaymsg -t get_outputs -r | jq '[.[] | select(.active and .name != "eDP-1")] | length')" -gt 0 ]; then
-	swaymsg "output eDP-1 disable"
-	exit 0
-fi
+for p in /sys/bus/usb/devices/*/product; do
+	grep -qi 'usb-c dock\|40AY' "$p" 2>/dev/null && { swaymsg "output eDP-1 disable"; exit 0; }
+done
 
 systemctl suspend

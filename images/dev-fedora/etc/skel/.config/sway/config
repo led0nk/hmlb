@@ -316,6 +316,7 @@ exec swayidle -w \
 	timeout 1800 'swaymsg "output * dpms off"' resume 'swaymsg "output * dpms on"' \
 	before-sleep '$lock' \
 	after-resume '~/.config/sway/scripts/fix-resume.sh'
+exec systemd-run --user --unit=lid-inhibit systemd-inhibit --what=handle-lid-switch sleep infinity
 exec_always brightnessctl -d tpacpi::kbd_backlight set 1
 #exec mako
 #exec sleep 1 && keepassxc
