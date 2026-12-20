@@ -1,4 +1,17 @@
 ---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: media-app-data
+  namespace: jellyfin
+spec:
+  storageClassName: openebs-fast
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -42,22 +55,12 @@ spec:
           restartPolicy: Never
 ---
 apiVersion: v1
-kind: Secret
-metadata:
-  name: configarr
-type: Opaque
-stringData:
-  secrets.yml: |
-    SONARR_API_KEY: "your-sonarr-api-key-here"
----
-apiVersion: v1
 kind: ConfigMap
 metadata:
   name: configarr
 data:
   config.yml: |
     trashGuideUrl: https://github.com/TRaSH-Guides/Guides
-    recyclarrConfigUrl: https://github.com/recyclarr/config-templates
 
     sonarr:
       series:
@@ -67,15 +70,14 @@ data:
         quality_definition:
           type: series
 
-        include:
-          # WEB-1080p
-          - template: sonarr-quality-definition-series
-          - template: sonarr-v4-quality-profile-web-1080p
-          - template: sonarr-v4-custom-formats-web-1080p
+        # No profile/templates includes yet: profiles and custom formats are hand-built
+        # ("HD - 720p/1080p - merged" with the German CF set). Includes here would sync
+        # the trash web profiles on top of them and clobber the scores.
 
-          # WEB-2160p
-          - template: sonarr-v4-quality-profile-web-2160p
-          - template: sonarr-v4-custom-formats-web-2160p
+    radarr:
+      movies:
+        base_url: http://radarr:7878
+        api_key: !secret RADARR_API_KEY
 
-        custom_formats: []
-    radarr: {}
+        quality_definition:
+          type: movie

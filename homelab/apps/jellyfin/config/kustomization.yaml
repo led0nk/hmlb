@@ -13,5 +13,7 @@ resources:
   - sonarr.yaml
   - prowlarr.yaml
   - umlautadaptarr.yaml
+  - configarr.yaml
+  - configarr-secret.yaml
   - backup.yaml
   - backup-credentials.yaml
