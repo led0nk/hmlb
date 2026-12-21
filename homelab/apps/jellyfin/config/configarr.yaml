@@ -16,6 +16,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: configarr
+  namespace: jellyfin
 spec:
   schedule: "0 * * * *" # Runs every hour
   successfulJobsHistoryLimit: 1
@@ -58,6 +59,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: configarr
+  namespace: jellyfin
 data:
   config.yml: |
     trashGuideUrl: https://github.com/TRaSH-Guides/Guides
