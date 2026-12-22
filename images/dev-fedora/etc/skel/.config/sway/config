@@ -323,6 +323,7 @@ exec_always brightnessctl -d tpacpi::kbd_backlight set 1
 # Tray icons are lost if an app registers before waybar. Parens, not braces:
 # sway reads { as a config block.
 exec kanshi
+exec ~/.config/sway/scripts/kanshi-watch.sh
 
 # blueman-applet and nm-applet are commented out: the mechabar waybar
 # modules handle network and bluetooth (network.jsonc / bluetooth.jsonc
