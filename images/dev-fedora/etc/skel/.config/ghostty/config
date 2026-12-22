@@ -1,0 +1,6 @@
+# Lackluster Night, hand-rolled from the nvim theme palette (no upstream ghostty theme)
+theme = lackluster-night
+
+# no ligatures (!= stays two glyphs)
+font-family = SF Mono
+font-feature = calt off

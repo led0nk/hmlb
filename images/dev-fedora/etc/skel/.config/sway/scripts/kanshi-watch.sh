@@ -13,10 +13,10 @@ docked() {
 	return 1
 }
 
-prev=$(docked && echo y || echo n)
+prev=""
 while sleep 2; do
 	now=$(docked && echo y || echo n)
-	if [ "$now" = y ] && [ "$prev" = n ]; then
+	if [ "$now" = y ] && [ "$prev" != y ]; then
 		sleep 8
 		pkill -x kanshi 2>/dev/null
 		systemd-run --user kanshi >/dev/null 2>&1

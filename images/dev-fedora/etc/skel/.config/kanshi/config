@@ -1,0 +1,16 @@
+# Output layout by monitor identity (make model), NOT by connector name:
+# DP-x numbering shuffles between dock reconnects.
+# Dell 34" = main. AOC portrait left of it, vertically centered (2560 tall
+# against 1440). Laptop screen docks to the right of the Dell.
+profile dock {
+	output "Dell Inc. DELL S3422DWG 4JX4KK3" mode 3440x1440 position 1440,0
+# kanshi 1.9 inverts 90, lands 270 (the correct portrait)
+	output "AOC Q24P2W1 1U0QBHA000937" transform 90 position 0,-560
+	output "Lenovo Group Limited 0x4094 Unknown" position 4880,0
+}
+
+# Undocked: laptop panel only. scale 1 explicit: Hyprland's auto-scale
+# heuristic would otherwise pick 1.5 and render everything tiny.
+profile laptop {
+	output "Lenovo Group Limited 0x4094 Unknown" position 0,0 scale 1
+}
