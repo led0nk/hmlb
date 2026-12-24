@@ -18,6 +18,10 @@ while sleep 2; do
 	now=$(docked && echo y || echo n)
 	if [ "$now" = y ] && [ "$prev" != y ]; then
 		sleep 8
+		# MST heads can stay off after the settle (kanshi's enable silently
+		# fails); enable them so kanshi re-applies onto a fresh head
+		swaymsg -t get_outputs -r | jq -r '.[] | select(.name != "eDP-1" and (.modes | length > 0) and .current_mode == null) | .name' |
+			while read -r o; do swaymsg "output $o enable" >/dev/null 2>&1; done
 		pkill -x kanshi 2>/dev/null
 		systemd-run --user kanshi >/dev/null 2>&1
 	fi
