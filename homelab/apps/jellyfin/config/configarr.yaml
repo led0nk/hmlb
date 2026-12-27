@@ -27,7 +27,7 @@ spec:
         spec:
           containers:
             - name: configarr
-              image: ghcr.io/raydak-labs/configarr:latest
+              image: ghcr.io/raydak-labs/configarr:latest@sha256:6df9b909f174c0ecfa0670b42372332db9c06115c457343c67398826aaa32180
               imagePullPolicy: Always
               tty: true # for color support
               volumeMounts:
