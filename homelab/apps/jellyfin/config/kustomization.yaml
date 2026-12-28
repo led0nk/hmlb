@@ -17,3 +17,4 @@ resources:
   - configarr-secret.yaml
   - backup.yaml
   - backup-credentials.yaml
+  - backup-local.yaml

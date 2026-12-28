@@ -94,6 +94,8 @@ kind: PersistentVolumeClaim
 metadata:
   name: sabnzbd-config
   namespace: jellyfin
+  labels:
+    k8up.io/backup: "true"
 spec:
   storageClassName: openebs-crucial
   accessModes:

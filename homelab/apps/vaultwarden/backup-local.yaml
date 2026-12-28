@@ -1,0 +1,22 @@
+---
+apiVersion: k8up.io/v1
+kind: Schedule
+metadata:
+  name: local-backup
+  namespace: vaultwarden
+spec:
+  backend:
+    repoPasswordSecretRef:
+      name: backup-credentials
+      key: RESTIC_PASSWORD
+    rest:
+      url: http://restic-rest.backup.svc:8000/vaultwarden
+  backup:
+    schedule: "5 2 * * 2"
+    labelSelectors:
+    - matchLabels:
+        k8up.io/backup: "true"
+  prune:
+    schedule: "5 4 * * 2"
+    retention:
+      keepWeekly: 3

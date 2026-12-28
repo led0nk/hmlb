@@ -9,3 +9,4 @@ resources:
   - backup.yaml
   - paperless-secret.yaml
   - backup-credentials.yaml
+  - backup-local.yaml
