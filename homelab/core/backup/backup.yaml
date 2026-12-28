@@ -37,7 +37,7 @@ spec:
       containers:
       - name: rest-server
         image: restic/rest-server:0.13.0
-        args: ["--data", "/data", "--no-auth"]
+        command: ["/usr/bin/rest-server", "--no-auth", "/data"]
         ports:
         - containerPort: 8000
         resources:
