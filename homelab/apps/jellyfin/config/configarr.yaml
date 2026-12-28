@@ -5,7 +5,7 @@ metadata:
   name: media-app-data
   namespace: jellyfin
 spec:
-  storageClassName: openebs-fast
+  storageClassName: openebs-crucial
   accessModes:
     - ReadWriteOnce
   resources:
