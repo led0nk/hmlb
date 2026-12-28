@@ -4,6 +4,8 @@ kind: PersistentVolumeClaim
 metadata:
   name: media-app-data
   namespace: jellyfin
+  labels:
+    k8up.io/backup: "true"
 spec:
   storageClassName: openebs-crucial
   accessModes:

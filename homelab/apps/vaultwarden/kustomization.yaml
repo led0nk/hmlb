@@ -6,3 +6,4 @@ resources:
   - vaultwarden-secret.yaml
   - backup.yaml
   - backup-credentials.yaml
+  - backup-local.yaml

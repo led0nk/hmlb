@@ -1,0 +1,71 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: backup
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: restic-repo
+  namespace: backup
+spec:
+  storageClassName: openebs-fast
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 100Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: restic-rest
+  namespace: backup
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: restic-rest
+  template:
+    metadata:
+      labels:
+        app: restic-rest
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: rest-server
+        image: restic/rest-server:0.13.0
+        args: ["--data", "/data", "--no-auth"]
+        ports:
+        - containerPort: 8000
+        resources:
+          requests:
+            cpu: 50m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+        readinessProbe:
+          tcpSocket:
+            port: 8000
+        volumeMounts:
+        - name: repo
+          mountPath: /data
+      volumes:
+      - name: repo
+        persistentVolumeClaim:
+          claimName: restic-repo
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: restic-rest
+  namespace: backup
+spec:
+  selector:
+    app: restic-rest
+  ports:
+  - port: 8000
+    targetPort: 8000
