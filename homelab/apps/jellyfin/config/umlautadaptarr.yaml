@@ -27,7 +27,7 @@ spec:
               topologyKey: kubernetes.io/hostname
       containers:
         - name: umlautadaptarr
-          image: pcjones/umlautadaptarr:latest
+          image: pcjones/umlautadaptarr:0.7.6
           envFrom:
             - secretRef:
                 name: arr-api-keys
