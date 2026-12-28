@@ -19,7 +19,7 @@ metadata:
   name: jellyfin-pvc-config
   namespace: jellyfin
 spec:
-  storageClassName: openebs-fast
+  storageClassName: openebs-crucial
   accessModes:
     - ReadWriteOnce
   volumeMode: Filesystem
@@ -35,7 +35,7 @@ metadata:
   labels:
     k8up.io/backup: "true"
 spec:
-  storageClassName: openebs-fast
+  storageClassName: openebs-crucial
   accessModes:
     - ReadWriteOnce
   volumeMode: Filesystem
@@ -51,7 +51,7 @@ metadata:
   labels:
     k8up.io/backup: "true"
 spec:
-  storageClassName: openebs-fast
+  storageClassName: openebs-crucial
   accessModes:
     - ReadWriteOnce
   volumeMode: Filesystem
@@ -81,7 +81,7 @@ metadata:
   labels:
     k8up.io/backup: "true"
 spec:
-  storageClassName: openebs-fast
+  storageClassName: openebs-crucial
   accessModes:
     - ReadWriteOnce
   resources:
@@ -95,7 +95,7 @@ metadata:
   name: sabnzbd-config
   namespace: jellyfin
 spec:
-  storageClassName: openebs-fast
+  storageClassName: openebs-crucial
   accessModes:
     - ReadWriteOnce
   resources:
@@ -111,7 +111,7 @@ metadata:
   labels:
     k8up.io/backup: "true"
 spec:
-  storageClassName: openebs-fast
+  storageClassName: openebs-crucial
   accessModes:
     - ReadWriteOnce
   resources:

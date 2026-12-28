@@ -14,7 +14,7 @@ metadata:
 spec:
   accessModes:
   - ReadWriteOnce
-  storageClassName: openebs-fast
+  storageClassName: openebs-crucial
   resources:
     requests:
       storage: 2Gi

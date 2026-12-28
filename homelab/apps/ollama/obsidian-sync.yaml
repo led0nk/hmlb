@@ -4,7 +4,7 @@ metadata:
   name: obsidian-sync-config
   namespace: ollama
 spec:
-  storageClassName: openebs-fast
+  storageClassName: openebs-crucial
   accessModes:
   - ReadWriteOnce
   volumeMode: Filesystem
@@ -18,7 +18,7 @@ metadata:
   name: obsidian-vault
   namespace: ollama
 spec:
-  storageClassName: openebs-fast
+  storageClassName: openebs-crucial
   accessModes:
   - ReadWriteOnce
   volumeMode: Filesystem
