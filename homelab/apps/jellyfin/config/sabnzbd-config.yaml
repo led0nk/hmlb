@@ -335,7 +335,7 @@ data:
     timeout = 60
     username = ${SERVER1_USERNAME}
     password = ${SERVER1_PASSWORD}
-    connections = 8
+    connections = 20
     ssl = 1
     ssl_verify = 2
     ssl_ciphers = ""
