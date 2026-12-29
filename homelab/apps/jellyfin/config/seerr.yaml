@@ -85,7 +85,7 @@ spec:
   parentRefs:
     - name: services
       namespace: infra
-      sectionName: main
+      sectionName: kndlive-de
   hostnames: ["seerr.kndlive.de"]
   rules:
     - backendRefs:
