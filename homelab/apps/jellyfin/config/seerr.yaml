@@ -2,21 +2,21 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: jellyseerr
+  name: seerr
   namespace: jellyfin
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: jellyseerr
+      app: seerr
   template:
     metadata:
       labels:
-        app: jellyseerr
+        app: seerr
     spec:
       containers:
-        - name: jellyseerr
-          image: ghcr.io/fallenbagel/jellyseerr:develop
+        - name: seerr
+          image: ghcr.io/seerr-team/seerr:v3.5.2
           env:
             - name: TZ
               value: Etc/UTC
@@ -31,11 +31,11 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: jellyseerr
+  name: seerr
   namespace: jellyfin
 spec:
   selector:
-    app: jellyseerr
+    app: seerr
   ports:
     - protocol: TCP
       port: 5055
@@ -44,52 +44,52 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: jellyseerr
+  name: seerr
   namespace: jellyfin
 spec:
   ingressClassName: nginx
   rules:
-    - host: jellyseerr.homelab
+    - host: seerr.homelab
       http:
         paths:
           - path: /
             pathType: Prefix
             backend:
               service:
-                name: jellyseerr
+                name: seerr
                 port:
                   number: 5055
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: jellyseerr-tailscale
+  name: seerr-tailscale
   namespace: jellyfin
 spec:
   defaultBackend:
     service:
-      name: jellyseerr
+      name: seerr
       port:
         number: 5055
   ingressClassName: tailscale
   tls:
     - hosts:
-        - jellyseerr
+        - seerr
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
-  name: jellyseerr
+  name: seerr
   namespace: jellyfin
 spec:
   parentRefs:
     - name: services
       namespace: infra
       sectionName: main
-  hostnames: ["jellyseerr.kndlive.com"]
+  hostnames: ["seerr.kndlive.de"]
   rules:
     - backendRefs:
         - group: ""
           kind: Service
-          name: jellyseerr
+          name: seerr
           port: 5055

@@ -7,7 +7,7 @@ resources:
   - sabnzbd.yaml
   - sabnzbd-config.yaml
   - jellyfin.yaml
-  - jellyseer.yaml
+  - seerr.yaml
   - pvc.yaml
   - radarr.yaml
   - sonarr.yaml
