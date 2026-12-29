@@ -1,0 +1,23 @@
+---
+apiVersion: k8up.io/v1
+kind: Backup
+metadata:
+  name: manual-vaultwarden-r2
+  namespace: vaultwarden
+spec:
+  backend:
+    repoPasswordSecretRef:
+      key: RESTIC_PASSWORD
+      name: backup-credentials
+    s3:
+      bucket: hmlb-vaultwarden
+      endpoint: https://7e3a30e1db0d93b8ad84824b2ce25298.r2.cloudflarestorage.com
+      accessKeyIDSecretRef:
+        key: ACCESS_KEY_ID
+        name: backup-credentials
+      secretAccessKeySecretRef:
+        key: SECRET_ACCESS_KEY
+        name: backup-credentials
+  labelSelectors:
+    - matchLabels:
+        k8up.io/backup: "true"
