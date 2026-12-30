@@ -40,6 +40,8 @@ data:
     https_chain = ""
     enable_https = 0
     inet_exposure = 0
+    verify_xff_header = 1
+    xff_trusted_hosts = ::ffff:10.244.2.79
     api_key = ae060b6e6a01426db3254f6e92c2441c
     nzb_key = 8fe5d115105248c696c1a06fb46deca8
     socks5_proxy_url = ""
