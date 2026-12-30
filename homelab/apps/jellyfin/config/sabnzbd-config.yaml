@@ -40,8 +40,6 @@ data:
     https_chain = ""
     enable_https = 0
     inet_exposure = 0
-    verify_xff_header = 1
-    xff_trusted_hosts = ::ffff:10.244.2.79
     api_key = ${SABNZBD_API_KEY}
     nzb_key = ${SABNZBD_NZB_KEY}
     socks5_proxy_url = ""
@@ -147,7 +145,7 @@ data:
     x_frame_options = 1
     allow_old_ssl_tls = 0
     enable_season_sorting = 1
-    verify_xff_header = 0
+    verify_xff_header = 1
     rss_odd_titles = nzbindex.nl/, nzbindex.com/, nzbclub.com/
     quick_check_ext_ignore = nfo, sfv, srr
     req_completion_rate = 100.2
@@ -162,8 +160,9 @@ data:
     nomedia_marker = ""
     ipv6_servers = 1
     url_base = ""
+    xff_trusted_hosts = ::ffff:10.244.2.79,::ffff:10.244.3.151
     host_whitelist = sabnzbd.kndlive.de, sabnzbd.homelab, sabnzbd
-    local_ranges = ,
+    local_ranges = 100.64.0.0/10,192.168.178.,10.244.
     max_url_retries = 10
     downloader_sleep_time = 10
     receive_threads = 2
