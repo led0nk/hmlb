@@ -63,7 +63,7 @@ spec:
               mountPath: /defaults
       containers:
         - name: sabnzbd
-          image: linuxserver/sabnzbd:4.5.1-ls215
+          image: linuxserver/sabnzbd:5.2.0-ls289
           env:
             - name: PUID
               value: "1000"
