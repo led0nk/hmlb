@@ -14,6 +14,13 @@ spec:
       labels:
         app: seerr
     spec:
+      affinity: # NOTE: follow sabnzbd, the config pvcs attach by network but the arr stack stays co-located
+        podAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app: sabnzbd
+              topologyKey: kubernetes.io/hostname
       containers:
         - name: seerr
           image: ghcr.io/seerr-team/seerr:v3.5.2
