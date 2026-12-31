@@ -35,6 +35,9 @@ spec:
     createNamespace: false
   upgrade:
     crds: CreateReplace
+  values:
+    allowedHosts:
+      - radar.kndlive.de
 
 ---
 apiVersion: gateway.networking.k8s.io/v1
