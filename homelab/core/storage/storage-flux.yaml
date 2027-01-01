@@ -32,6 +32,10 @@ spec:
     - name: openebs-release
   interval: 5m
   path: "./homelab/core/storage/config"
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
   prune: true
   sourceRef:
     kind: GitRepository
