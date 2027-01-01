@@ -19,13 +19,18 @@ spec:
       labels:
         app: jellyfin
     spec:
+      tolerations:
+        - key: role
+          operator: Equal
+          value: storage-node
+          effect: NoSchedule
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
             nodeSelectorTerms:
               - matchExpressions:
                   - key: "kubernetes.io/hostname"
-                    operator: "NotIn"
+                    operator: "In"
                     values:
                       - "storage1"
       volumes:

@@ -11,6 +11,11 @@ spec:
         fsGroup: 1000
         runAsGroup: 1000
         runAsUser: 1000
+      tolerations:
+        - key: role
+          operator: Equal
+          value: storage-node
+          effect: NoSchedule
       containers:
         - name: k8up
           securityContext:

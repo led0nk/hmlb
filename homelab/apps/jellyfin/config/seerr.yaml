@@ -14,6 +14,11 @@ spec:
       labels:
         app: seerr
     spec:
+      tolerations:
+        - key: role
+          operator: Equal
+          value: storage-node
+          effect: NoSchedule
       affinity: # NOTE: follow sabnzbd, the config pvcs attach by network but the arr stack stays co-located
         podAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
