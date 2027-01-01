@@ -120,3 +120,17 @@ spec:
     requests:
       storage: 1Gi
   volumeMode: Filesystem
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: jellyfin-media-data-2
+  namespace: jellyfin
+spec:
+  storageClassName: openebs-media-4t
+  accessModes:
+    - ReadWriteOnce
+  volumeMode: Filesystem
+  resources:
+    requests:
+      storage: 3.5Ti

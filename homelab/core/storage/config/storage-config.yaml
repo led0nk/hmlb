@@ -79,3 +79,37 @@ parameters:
 allowVolumeExpansion: true
 provisioner: io.openebs.csi-mayastor
 reclaimPolicy: Delete
+---
+apiVersion: openebs.io/v1beta3
+kind: DiskPool
+metadata:
+  name: storage-media-2
+  namespace: openebs
+spec:
+  node: storage1
+  disks:
+  - /dev/disk/by-id/ata-ST4000NM0035-1V4107_ZC185QVE
+  topology:
+    labelled:
+      type: media2
+  encryptionConfig:
+    source:
+      secret:
+        name: media2-encryption
+---
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: openebs-media-4t
+parameters:
+  encrypted: 'true'
+  protocol: nvmf
+  repl: '1'
+  thin: 'true'
+  fsType: xfs
+  poolAffinityTopologyLabel: 'type: media2
+
+    '
+allowVolumeExpansion: true
+provisioner: io.openebs.csi-mayastor
+reclaimPolicy: Delete
