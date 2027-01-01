@@ -35,6 +35,9 @@ spec:
         - name: nfs-jellyfin-data
           persistentVolumeClaim:
             claimName: jellyfin-media-data
+        - name: nfs-jellyfin-data2
+          persistentVolumeClaim:
+            claimName: jellyfin-media-data-2
         - name: cache
           emptyDir:
             medium: Memory
@@ -94,6 +97,8 @@ spec:
               name: nfs-jellyfin-config
             - mountPath: /data
               name: nfs-jellyfin-data
+            - name: nfs-jellyfin-data2
+              mountPath: /data2
             - name: cache
               mountPath: /cache
           # Below are the path to mount devices for hardware acceleration

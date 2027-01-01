@@ -35,6 +35,9 @@ spec:
         - name: nfs-jellyfin-data
           persistentVolumeClaim:
             claimName: jellyfin-media-data
+        - name: nfs-jellyfin-data2
+          persistentVolumeClaim:
+            claimName: jellyfin-media-data-2
         - name: sabnzbd-config-file
           configMap:
             name: sabnzbd-config
@@ -108,6 +111,8 @@ spec:
               subPath: inter
             - name: nfs-jellyfin-data
               mountPath: /data
+            - name: nfs-jellyfin-data2
+              mountPath: /data2
               readOnly: false
           resources: {}
       dnsPolicy: ClusterFirst

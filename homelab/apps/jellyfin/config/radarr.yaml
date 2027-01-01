@@ -40,6 +40,8 @@ spec:
               mountPath: /config
             - name: nfs-jellyfin-data
               mountPath: /data
+            - name: nfs-jellyfin-data2
+              mountPath: /data2
       volumes:
         - name: config
           persistentVolumeClaim:
@@ -47,6 +49,9 @@ spec:
         - name: nfs-jellyfin-data
           persistentVolumeClaim:
             claimName: jellyfin-media-data
+        - name: nfs-jellyfin-data2
+          persistentVolumeClaim:
+            claimName: jellyfin-media-data-2
 ---
 apiVersion: v1
 kind: Service
