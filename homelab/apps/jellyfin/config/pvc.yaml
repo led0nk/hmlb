@@ -127,7 +127,7 @@ metadata:
   name: jellyfin-media-data-2
   namespace: jellyfin
 spec:
-  storageClassName: openebs-media-4t
+  storageClassName: openebs-media-2
   accessModes:
     - ReadWriteOnce
   volumeMode: Filesystem
