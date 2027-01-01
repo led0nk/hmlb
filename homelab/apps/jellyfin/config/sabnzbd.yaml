@@ -21,6 +21,11 @@ spec:
     spec:
       securityContext:
         fsGroup: 1000
+      tolerations:
+        - key: role
+          operator: Equal
+          value: storage-node
+          effect: NoSchedule
       affinity:
         podAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:

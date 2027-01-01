@@ -18,6 +18,11 @@ spec:
     spec:
       securityContext:
         fsGroup: 1000 # NOTE: set fsGroup for permission to /data/downloads
+      tolerations:
+        - key: role
+          operator: Equal
+          value: storage-node
+          effect: NoSchedule
       affinity: # NOTE: follow sabnzbd due to lack of RWX
         podAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
