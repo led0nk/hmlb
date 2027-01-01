@@ -33,7 +33,7 @@ flux:
 	@kubectl create ns jellyfin
 	@kubectl -n flux-system create secret generic sops-age --from-file=age.agekey="$$HOME/.config/sops/age/keys.txt"
 	@kubectl -n jellyfin create secret generic sops-age --from-file=age.agekey="$$HOME/.config/sops/age/keys.txt"
-	@kubectl -n openebs create secret generic sops-age --from-file=age.agekey="$$HOME/.config/sops/age/keys.txt"
+	@kubectl -n openebs create secret generic sops-age --from-file=age.agekey="$$HOME/.config/sops/age/flux.agekey"
 
 ### tools: pinned go binaries, installed into .tools/ (pattern from benthos-umh Makefile.common)
 $(TOOLS_BIN_DIR):
